@@ -12,10 +12,11 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
 
-    <!-- 内联主屏幕图标与 Manifest（页面加载时自动渲染 512x512 高清方案 B 图标） -->
-    <link id="appleTouchIcon" rel="apple-touch-icon" href="">
-    <link id="faviconLink" rel="icon" type="image/png" href="">
-    <link id="pwaManifest" rel="manifest" href="">
+    <!-- 主屏幕图标与 PWA Manifest（静态托管文件，确保 iOS/Android 添加到主屏幕显示 MONO Logo） -->
+    <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+    <link id="faviconLink" rel="icon" type="image/png" sizes="64x64" href="./favicon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+    <link id="pwaManifest" rel="manifest" href="./manifest.webmanifest">
 
     <!-- Tailwind CSS & Chart.js -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -567,6 +568,11 @@
          * 并注入 apple-touch-icon、favicon 与 PWA manifest，确保 iOS 主屏幕显示清晰
          */
         function generateAppIcon() {
+            // 在 HTTP(S) 静态托管环境（如 GitHub Pages）下直接使用 <head> 中的静态 PNG 与 manifest.webmanifest，
+            // 避免用 data:/blob: URL 覆盖导致 iOS Safari / Android Chrome 添加到主屏幕时无法读取图标
+            if (window.location.protocol !== 'file:') {
+                return;
+            }
             try {
                 const size = 512;
                 const canvas = document.createElement('canvas');
