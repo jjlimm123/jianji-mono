@@ -140,7 +140,14 @@
                 </div>
                 <span class="text-sm font-mono font-semibold tracking-widest uppercase">MONO // 简记</span>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5">
+                <!-- 云端同步状态按钮 -->
+                <button id="cloudSyncBtn" type="button" title="GitHub 云端同步" class="relative w-8 h-8 rounded-lg bg-carbon border border-hairline text-zinc-400 hover:text-white hover:border-hairline-strong transition flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15a4.5 4.5 0 004.5 4.5H18a3.75 3.75 0 001.332-7.257 3 3 0 00-3.758-3.848 5.25 5.25 0 00-10.233 2.33A4.502 4.502 0 002.25 15z"/>
+                    </svg>
+                    <span id="cloudSyncDot" class="hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-black"></span>
+                </button>
                 <!-- 货币切换 -->
                 <button id="currencyBtn" type="button" class="h-8 px-2.5 rounded-lg bg-carbon border border-hairline text-xs font-mono font-medium text-zinc-300 hover:text-white hover:border-hairline-strong transition">
                     RM
@@ -477,6 +484,106 @@
         </div>
     </div>
 
+    <!-- 5. GitHub 私有 Gist 云端同步弹窗 -->
+    <div id="syncModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-5">
+        <div class="bg-carbon border border-hairline rounded-2xl max-w-sm w-full p-6 modal-in max-h-[88vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15a4.5 4.5 0 004.5 4.5H18a3.75 3.75 0 001.332-7.257 3 3 0 00-3.758-3.848 5.25 5.25 0 00-10.233 2.33A4.502 4.502 0 002.25 15z"/>
+                    </svg>
+                    <h3 class="text-sm font-semibold text-white">GitHub 云端同步</h3>
+                </div>
+                <button type="button" data-close="syncModal" class="text-zinc-500 hover:text-white">✕</button>
+            </div>
+
+            <!-- 未连接视图 -->
+            <div id="syncSetupView" class="space-y-4">
+                <p class="text-xs text-zinc-400 leading-relaxed">
+                    使用你自己的 GitHub <strong class="text-white">私有 Gist</strong> 保存账单（仅你可见、永久免费不休眠）。换手机或清缓存后，填入同一个 Token 即可自动同步所有记录。
+                </p>
+
+                <form id="syncConnectForm" class="space-y-3">
+                    <div>
+                        <label for="syncTokenInput" class="block text-[11px] font-mono uppercase tracking-wider text-zinc-400 mb-1.5">GitHub Token (仅需 gist 权限)</label>
+                        <input type="password" id="syncTokenInput" autocomplete="off" spellcheck="false" placeholder="粘贴 ghp_... 或 github_pat_..." required
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-hairline text-xs font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-white transition">
+                    </div>
+                    <button type="submit" id="connectSyncBtn" class="w-full py-2.5 rounded-xl bg-white text-black text-xs font-bold active:scale-[0.98] transition">
+                        连接并立即同步
+                    </button>
+                </form>
+
+                <div class="p-3.5 rounded-xl bg-black border border-hairline space-y-2 text-[11px] text-zinc-400 leading-relaxed">
+                    <p class="font-mono text-zinc-200 font-semibold">如何 10 秒获取 Token：</p>
+                    <p>1. 点击下方链接打开 GitHub（已自动勾选 <span class="font-mono text-white">gist</span> 权限）</p>
+                    <p>2. Expiration 选择 <strong class="text-white">No expiration</strong>，滑到底部点 <strong class="text-white">Generate token</strong></p>
+                    <p>3. 复制生成的 Token 粘贴到上方即可（Token 仅保存在你当前设备的浏览器中）</p>
+                    <a href="https://github.com/settings/tokens/new?scopes=gist&description=MONO%20%E7%AE%80%E8%AE%B0%E4%BA%91%E7%AB%AF%E5%90%8C%E6%AD%A5" target="_blank" rel="noopener noreferrer"
+                        class="inline-flex items-center gap-1 text-white font-semibold underline underline-offset-4 hover:text-zinc-200 pt-1">
+                        <span>前往 GitHub 生成 Token ↗</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 已连接视图 -->
+            <div id="syncConnectedView" class="hidden space-y-4">
+                <div class="p-4 rounded-xl bg-black border border-hairline space-y-2.5 text-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-zinc-500">同步状态</span>
+                        <span id="syncStatusText" class="font-mono font-semibold text-emerald-400">已同步</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-zinc-500">GitHub 账号</span>
+                        <span id="syncUsernameText" class="font-mono text-white">-</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-zinc-500">上次同步</span>
+                        <span id="syncLastTimeText" class="font-mono text-zinc-300">-</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-zinc-500">云端记录</span>
+                        <span id="syncRecordCountText" class="font-mono text-zinc-300">0 笔</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-zinc-500">私有 Gist</span>
+                        <a id="syncGistLink" href="#" target="_blank" rel="noopener noreferrer" class="font-mono text-zinc-300 hover:text-white underline underline-offset-2 truncate max-w-[160px]">-</a>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" id="syncNowBtn" class="py-2.5 rounded-xl bg-white text-black text-xs font-bold active:scale-[0.98] transition">
+                        立即同步
+                    </button>
+                    <button type="button" id="disconnectSyncBtn" class="py-2.5 rounded-xl bg-surface border border-hairline text-zinc-300 hover:text-white text-xs font-semibold transition">
+                        断开连接
+                    </button>
+                </div>
+
+                <p class="text-[11px] text-zinc-500 leading-relaxed">
+                    每次记账、删除或修改设置后会自动合并同步到私有 Gist；换新手机时只需输入同一个 Token 即可自动拉取全部历史账单。
+                </p>
+            </div>
+
+            <!-- 底部：本地 JSON 全量备份 / 恢复 -->
+            <div class="mt-4 pt-4 border-t border-hairline">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-500">LOCAL BACKUP</span>
+                    <span class="text-[11px] text-zinc-500">本地全量备份</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" id="exportJsonBtn" class="py-2 rounded-xl bg-black border border-hairline text-xs font-medium text-zinc-300 hover:text-white hover:border-white/30 transition">
+                        导出 JSON
+                    </button>
+                    <button type="button" id="importJsonBtn" class="py-2 rounded-xl bg-black border border-hairline text-xs font-medium text-zinc-300 hover:text-white hover:border-white/30 transition">
+                        导入恢复
+                    </button>
+                    <input type="file" id="importJsonInput" accept="application/json,.json" class="hidden">
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- 极简黑白 Toast 提示 -->
     <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-2 transition-all duration-200">
         <div id="toastInner" class="px-4 py-2 rounded-full bg-white text-black text-xs font-semibold shadow-2xl flex items-center gap-2 whitespace-nowrap">
@@ -490,6 +597,9 @@
          */
 
         const STORAGE_KEY = 'mono_tracker_v1';
+        const SYNC_CONFIG_KEY = 'mono_gist_sync_v1';
+        const GIST_FILENAME = 'mono_expenses_data.json';
+        const GIST_DESCRIPTION = 'MONO // 简记 云端同步数据';
 
         // 严格按照用户指定的 8 个日常消费类别 + 极简线性 SVG 图标
         const CATEGORIES = [
@@ -556,6 +666,9 @@
             transactions: [],
             budget: 3000,
             currency: 'RM',
+            deletedIds: {},
+            updatedAt: 0,
+            settingsUpdatedAt: 0,
             activeTab: 'record',      // 'record' | 'analytics'
             analyticsSubTab: 'overview', // 'overview' | 'history'
             currentMonth: getTodayMonth(),
@@ -563,6 +676,21 @@
             amountStr: '0',
             historyFilter: 'all',
             pendingDeleteId: null
+        };
+
+        // 云端同步配置与运行态（Token 仅存本地浏览器）
+        let syncConfig = {
+            token: '',
+            gistId: '',
+            username: '',
+            lastSyncedAt: 0
+        };
+        const syncRuntime = {
+            status: 'idle', // 'idle' | 'syncing' | 'synced' | 'pending' | 'error'
+            errorMsg: '',
+            inFlight: false,
+            needsResync: false,
+            debounceTimer: null
         };
 
         let donutChartInstance = null;
@@ -706,7 +834,7 @@
             }, 2200);
         }
 
-        // ==================== 持久化 ====================
+        // ==================== 持久化与 GitHub 私有 Gist 云端同步 ====================
 
         function loadData() {
             try {
@@ -716,22 +844,545 @@
                     state.transactions = Array.isArray(parsed.transactions) ? parsed.transactions : [];
                     if (typeof parsed.budget === 'number') state.budget = parsed.budget;
                     if (parsed.currency) state.currency = parsed.currency;
+                    if (parsed.deletedIds && typeof parsed.deletedIds === 'object') state.deletedIds = parsed.deletedIds;
+                    if (typeof parsed.updatedAt === 'number') state.updatedAt = parsed.updatedAt;
+                    if (typeof parsed.settingsUpdatedAt === 'number') state.settingsUpdatedAt = parsed.settingsUpdatedAt;
                 }
             } catch (e) {
                 console.error('Load error:', e);
             }
+            loadSyncConfig();
         }
 
-        function saveData() {
+        function buildSyncPayload() {
+            return {
+                version: 1,
+                updatedAt: state.updatedAt || Date.now(),
+                settingsUpdatedAt: state.settingsUpdatedAt || 0,
+                budget: state.budget,
+                currency: state.currency,
+                transactions: state.transactions,
+                deletedIds: state.deletedIds
+            };
+        }
+
+        function saveData(options = {}) {
+            const { skipCloud = false, touchSettings = false } = options;
+            const now = Date.now();
+            if (!skipCloud) {
+                state.updatedAt = now;
+                if (touchSettings) state.settingsUpdatedAt = now;
+            }
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify({
                     transactions: state.transactions,
                     budget: state.budget,
-                    currency: state.currency
+                    currency: state.currency,
+                    deletedIds: state.deletedIds,
+                    updatedAt: state.updatedAt,
+                    settingsUpdatedAt: state.settingsUpdatedAt
                 }));
             } catch (e) {
                 showToast('存储空间不足');
             }
+            if (!skipCloud && syncConfig.token) {
+                scheduleCloudSync();
+            }
+        }
+
+        function loadSyncConfig() {
+            try {
+                const raw = localStorage.getItem(SYNC_CONFIG_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    syncConfig = {
+                        token: typeof parsed.token === 'string' ? parsed.token.trim() : '',
+                        gistId: typeof parsed.gistId === 'string' ? parsed.gistId.trim() : '',
+                        username: typeof parsed.username === 'string' ? parsed.username.trim() : '',
+                        lastSyncedAt: typeof parsed.lastSyncedAt === 'number' ? parsed.lastSyncedAt : 0
+                    };
+                    if (syncConfig.token) {
+                        syncRuntime.status = 'synced';
+                    }
+                }
+            } catch (e) {
+                console.error('Sync config load error:', e);
+            }
+        }
+
+        function saveSyncConfig() {
+            try {
+                if (!syncConfig.token) {
+                    localStorage.removeItem(SYNC_CONFIG_KEY);
+                } else {
+                    localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
+                }
+            } catch (e) {
+                console.error('Sync config save error:', e);
+            }
+        }
+
+        function mergeSyncPayloads(localData, remoteData) {
+            const now = Date.now();
+            const cutoff = now - 180 * 24 * 60 * 60 * 1000; // 保留 180 天删除墓碑记录
+
+            const mergedDeleted = {};
+            const addDeleted = (map) => {
+                if (!map || typeof map !== 'object') return;
+                for (const [id, ts] of Object.entries(map)) {
+                    const numTs = Number(ts) || now;
+                    if (numTs >= cutoff) {
+                        mergedDeleted[id] = Math.max(mergedDeleted[id] || 0, numTs);
+                    }
+                }
+            };
+            addDeleted(remoteData && remoteData.deletedIds);
+            addDeleted(localData && localData.deletedIds);
+
+            const txMap = new Map();
+            const addTxList = (list) => {
+                if (!Array.isArray(list)) return;
+                for (const item of list) {
+                    if (!item || !item.id || mergedDeleted[item.id]) continue;
+                    const normalized = {
+                        id: String(item.id),
+                        category: String(item.category || '饮食'),
+                        amount: Math.round((Number(item.amount) || 0) * 100) / 100,
+                        date: String(item.date || getTodayStr()),
+                        note: String(item.note || '')
+                    };
+                    if (normalized.amount > 0) {
+                        txMap.set(normalized.id, normalized);
+                    }
+                }
+            };
+            addTxList(remoteData && remoteData.transactions);
+            addTxList(localData && localData.transactions);
+
+            const mergedTx = Array.from(txMap.values()).sort((a, b) => {
+                if (a.date !== b.date) return b.date.localeCompare(a.date);
+                return b.id.localeCompare(a.id);
+            });
+
+            const localSetTs = Number(localData && localData.settingsUpdatedAt) || 0;
+            const remoteSetTs = Number(remoteData && remoteData.settingsUpdatedAt) || 0;
+            const useRemoteSettings = remoteData && (
+                remoteSetTs > localSetTs ||
+                (localSetTs === 0 && (typeof remoteData.budget === 'number' || remoteData.currency))
+            );
+
+            const budget = useRemoteSettings && typeof remoteData.budget === 'number'
+                ? remoteData.budget
+                : (typeof localData.budget === 'number' ? localData.budget : 3000);
+            const currency = useRemoteSettings && remoteData.currency
+                ? remoteData.currency
+                : (localData.currency || 'RM');
+            const settingsUpdatedAt = Math.max(localSetTs, remoteSetTs);
+            const updatedAt = Math.max(
+                Number(localData && localData.updatedAt) || 0,
+                Number(remoteData && remoteData.updatedAt) || 0,
+                now
+            );
+
+            const merged = {
+                version: 1,
+                updatedAt,
+                settingsUpdatedAt,
+                budget,
+                currency,
+                transactions: mergedTx,
+                deletedIds: mergedDeleted
+            };
+
+            const canonical = (p) => JSON.stringify({
+                budget: p && p.budget,
+                currency: p && p.currency,
+                transactions: Array.isArray(p && p.transactions) ? p.transactions : [],
+                deletedIds: p && p.deletedIds ? Object.keys(p.deletedIds).sort() : []
+            });
+
+            return {
+                merged,
+                changedLocal: canonical(localData) !== canonical(merged),
+                changedRemote: !remoteData || canonical(remoteData) !== canonical(merged)
+            };
+        }
+
+        async function githubGistFetch(url, token, options = {}) {
+            const headers = {
+                'Authorization': `Bearer ${token}`,
+                'Accept': 'application/vnd.github+json',
+                ...(options.body ? { 'Content-Type': 'application/json' } : {})
+            };
+            const resp = await fetch(url, {
+                ...options,
+                cache: 'no-store',
+                headers
+            });
+            if (!resp.ok) {
+                const err = new Error(`HTTP ${resp.status}`);
+                err.status = resp.status;
+                try {
+                    const data = await resp.json();
+                    if (data && data.message) err.apiMessage = data.message;
+                } catch (_) {}
+                throw err;
+            }
+            return resp.json();
+        }
+
+        async function findOrCreateCloudGist(token) {
+            // 1. 尝试识别账号名（Fine-grained Token 若无 user 权限则跳过，不阻断同步）
+            if (!syncConfig.username) {
+                try {
+                    const user = await githubGistFetch('https://api.github.com/user', token);
+                    if (user && user.login) syncConfig.username = user.login;
+                } catch (_) {}
+            }
+
+            // 2. 在用户的私有 Gist 中查找已有账单文件（换新手机时自动找回）
+            const gists = await githubGistFetch('https://api.github.com/gists?per_page=100', token);
+            if (Array.isArray(gists)) {
+                const existing = gists.find(g => g.files && g.files[GIST_FILENAME] && !g.public)
+                    || gists.find(g => g.files && g.files[GIST_FILENAME]);
+                if (existing) {
+                    if (!syncConfig.username && existing.owner && existing.owner.login) {
+                        syncConfig.username = existing.owner.login;
+                    }
+                    syncConfig.gistId = existing.id;
+                    saveSyncConfig();
+                    return { gistId: existing.id, created: false };
+                }
+            }
+
+            // 3. 首次使用：创建一个新的私有 Gist（public: false）
+            const payload = buildSyncPayload();
+            const created = await githubGistFetch('https://api.github.com/gists', token, {
+                method: 'POST',
+                body: JSON.stringify({
+                    description: GIST_DESCRIPTION,
+                    public: false,
+                    files: {
+                        [GIST_FILENAME]: {
+                            content: JSON.stringify(payload, null, 2)
+                        }
+                    }
+                })
+            });
+            if (!syncConfig.username && created.owner && created.owner.login) {
+                syncConfig.username = created.owner.login;
+            }
+            syncConfig.gistId = created.id;
+            syncConfig.lastSyncedAt = Date.now();
+            saveSyncConfig();
+            return { gistId: created.id, created: true };
+        }
+
+        async function readCloudGistPayload(token, gistId) {
+            const gist = await githubGistFetch(`https://api.github.com/gists/${gistId}`, token);
+            if (!syncConfig.username && gist.owner && gist.owner.login) {
+                syncConfig.username = gist.owner.login;
+            }
+            const fileObj = gist.files && gist.files[GIST_FILENAME];
+            if (!fileObj) return null;
+            let rawText = fileObj.content || '';
+            if (fileObj.truncated && fileObj.raw_url) {
+                const rawResp = await fetch(fileObj.raw_url, { cache: 'no-store' });
+                if (rawResp.ok) rawText = await rawResp.text();
+            }
+            try {
+                return JSON.parse(rawText);
+            } catch (_) {
+                return null;
+            }
+        }
+
+        async function writeCloudGistPayload(token, gistId, payload) {
+            await githubGistFetch(`https://api.github.com/gists/${gistId}`, token, {
+                method: 'PATCH',
+                body: JSON.stringify({
+                    description: GIST_DESCRIPTION,
+                    files: {
+                        [GIST_FILENAME]: {
+                            content: JSON.stringify(payload, null, 2)
+                        }
+                    }
+                })
+            });
+        }
+
+        function refreshAllViewsAfterSync() {
+            document.getElementById('currencyBtn').textContent = state.currency;
+            const tag = document.getElementById('amountCurrencyTag');
+            if (tag) tag.textContent = state.currency;
+            updateTodaySpend();
+            if (state.activeTab === 'analytics') {
+                renderAnalytics();
+            }
+        }
+
+        function scheduleCloudSync() {
+            if (!syncConfig.token) return;
+            syncRuntime.status = 'pending';
+            updateSyncUI();
+            clearTimeout(syncRuntime.debounceTimer);
+            syncRuntime.debounceTimer = setTimeout(() => {
+                syncWithCloud({ silent: true });
+            }, 900);
+        }
+
+        async function syncWithCloud(options = {}) {
+            const { silent = false, forcePush = false } = options;
+            if (!syncConfig.token) return false;
+
+            if (syncRuntime.inFlight) {
+                syncRuntime.needsResync = true;
+                return false;
+            }
+
+            syncRuntime.inFlight = true;
+            syncRuntime.needsResync = false;
+            syncRuntime.status = 'syncing';
+            syncRuntime.errorMsg = '';
+            updateSyncUI();
+
+            try {
+                let createdFresh = false;
+                if (!syncConfig.gistId) {
+                    const res = await findOrCreateCloudGist(syncConfig.token);
+                    createdFresh = res.created;
+                }
+
+                if (!createdFresh) {
+                    let remotePayload = null;
+                    try {
+                        remotePayload = await readCloudGistPayload(syncConfig.token, syncConfig.gistId);
+                    } catch (err) {
+                        if (err.status === 404) {
+                            syncConfig.gistId = '';
+                            const res = await findOrCreateCloudGist(syncConfig.token);
+                            createdFresh = res.created;
+                            if (!createdFresh) {
+                                remotePayload = await readCloudGistPayload(syncConfig.token, syncConfig.gistId);
+                            }
+                        } else {
+                            throw err;
+                        }
+                    }
+
+                    if (!createdFresh) {
+                        const localPayload = buildSyncPayload();
+                        const { merged, changedLocal, changedRemote } = mergeSyncPayloads(localPayload, remotePayload);
+
+                        if (changedLocal) {
+                            state.transactions = merged.transactions;
+                            state.budget = merged.budget;
+                            state.currency = merged.currency;
+                            state.deletedIds = merged.deletedIds;
+                            state.updatedAt = merged.updatedAt;
+                            state.settingsUpdatedAt = merged.settingsUpdatedAt;
+                            saveData({ skipCloud: true });
+                            refreshAllViewsAfterSync();
+                        }
+
+                        if (changedRemote || forcePush) {
+                            await writeCloudGistPayload(syncConfig.token, syncConfig.gistId, merged);
+                        }
+                    }
+                }
+
+                syncConfig.lastSyncedAt = Date.now();
+                saveSyncConfig();
+                syncRuntime.status = 'synced';
+                syncRuntime.errorMsg = '';
+                updateSyncUI();
+
+                if (!silent) {
+                    showToast(`云端同步完成 · 共 ${state.transactions.length} 笔`);
+                }
+                return true;
+            } catch (err) {
+                console.error('Cloud sync error:', err);
+                const isAuthErr = err && (err.status === 401 || err.status === 403);
+                syncRuntime.status = isAuthErr ? 'error' : 'pending';
+                syncRuntime.errorMsg = isAuthErr
+                    ? 'Token 无效或缺少 gist 权限'
+                    : '网络离线或请求失败，联网后将自动重试';
+                updateSyncUI();
+                if (!silent) {
+                    showToast(syncRuntime.errorMsg);
+                }
+                return false;
+            } finally {
+                syncRuntime.inFlight = false;
+                if (syncRuntime.needsResync && syncConfig.token) {
+                    syncRuntime.needsResync = false;
+                    setTimeout(() => syncWithCloud({ silent: true }), 400);
+                }
+            }
+        }
+
+        async function connectCloudSync(tokenRaw) {
+            const token = String(tokenRaw || '').trim();
+            if (!token) {
+                showToast('请输入 GitHub Token');
+                return;
+            }
+            const btn = document.getElementById('connectSyncBtn');
+            btn.disabled = true;
+            btn.textContent = '正在连接并同步...';
+
+            const prevConfig = { ...syncConfig };
+            syncConfig = { token, gistId: '', username: '', lastSyncedAt: 0 };
+
+            const ok = await syncWithCloud({ silent: false });
+            btn.disabled = false;
+            btn.textContent = '连接并立即同步';
+
+            if (!ok) {
+                syncConfig = prevConfig;
+                saveSyncConfig();
+                if (!syncConfig.token) syncRuntime.status = 'idle';
+                updateSyncUI();
+            } else {
+                document.getElementById('syncTokenInput').value = '';
+                updateSyncUI();
+            }
+        }
+
+        function disconnectCloudSync() {
+            clearTimeout(syncRuntime.debounceTimer);
+            syncConfig = { token: '', gistId: '', username: '', lastSyncedAt: 0 };
+            syncRuntime.status = 'idle';
+            syncRuntime.errorMsg = '';
+            saveSyncConfig();
+            updateSyncUI();
+            showToast('已断开云端同步（本地记录已保留）');
+        }
+
+        function formatSyncTime(ts) {
+            if (!ts) return '尚未同步';
+            const d = new Date(ts);
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+        }
+
+        function updateSyncUI() {
+            const btn = document.getElementById('cloudSyncBtn');
+            const dot = document.getElementById('cloudSyncDot');
+            const setupView = document.getElementById('syncSetupView');
+            const connectedView = document.getElementById('syncConnectedView');
+            if (!btn || !dot) return;
+
+            const isConnected = Boolean(syncConfig.token);
+            dot.classList.remove('hidden', 'bg-emerald-400', 'bg-amber-400', 'bg-red-400', 'bg-white', 'animate-pulse');
+
+            if (!isConnected) {
+                dot.classList.add('hidden');
+                btn.classList.remove('text-white', 'border-white/30');
+                btn.classList.add('text-zinc-400', 'border-hairline');
+                btn.title = '开启 GitHub 云端同步';
+            } else {
+                btn.classList.add('text-white');
+                btn.classList.remove('text-zinc-400');
+                if (syncRuntime.status === 'syncing') {
+                    dot.classList.add('bg-white', 'animate-pulse');
+                    btn.title = '正在同步到 GitHub...';
+                } else if (syncRuntime.status === 'error') {
+                    dot.classList.add('bg-red-400');
+                    btn.title = syncRuntime.errorMsg || '同步出错';
+                } else if (syncRuntime.status === 'pending') {
+                    dot.classList.add('bg-amber-400');
+                    btn.title = '有变更待同步';
+                } else {
+                    dot.classList.add('bg-emerald-400');
+                    btn.title = `已同步 (${formatSyncTime(syncConfig.lastSyncedAt)})`;
+                }
+            }
+
+            if (setupView && connectedView) {
+                if (isConnected) {
+                    setupView.classList.add('hidden');
+                    connectedView.classList.remove('hidden');
+
+                    const statusEl = document.getElementById('syncStatusText');
+                    statusEl.classList.remove('text-emerald-400', 'text-amber-400', 'text-red-400', 'text-white');
+                    if (syncRuntime.status === 'syncing') {
+                        statusEl.textContent = '同步中...';
+                        statusEl.classList.add('text-white');
+                    } else if (syncRuntime.status === 'error') {
+                        statusEl.textContent = syncRuntime.errorMsg || '同步失败';
+                        statusEl.classList.add('text-red-400');
+                    } else if (syncRuntime.status === 'pending') {
+                        statusEl.textContent = '待同步';
+                        statusEl.classList.add('text-amber-400');
+                    } else {
+                        statusEl.textContent = '已同步';
+                        statusEl.classList.add('text-emerald-400');
+                    }
+
+                    document.getElementById('syncUsernameText').textContent = syncConfig.username ? `@${syncConfig.username}` : '已认证';
+                    document.getElementById('syncLastTimeText').textContent = formatSyncTime(syncConfig.lastSyncedAt);
+                    document.getElementById('syncRecordCountText').textContent = `${state.transactions.length} 笔`;
+
+                    const gistLink = document.getElementById('syncGistLink');
+                    if (syncConfig.gistId) {
+                        gistLink.textContent = `${syncConfig.gistId.slice(0, 10)}… ↗`;
+                        gistLink.href = `https://gist.github.com/${syncConfig.username ? syncConfig.username + '/' : ''}${syncConfig.gistId}`;
+                    } else {
+                        gistLink.textContent = '-';
+                        gistLink.href = '#';
+                    }
+
+                    const syncNowBtn = document.getElementById('syncNowBtn');
+                    if (syncNowBtn) {
+                        syncNowBtn.disabled = syncRuntime.inFlight;
+                        syncNowBtn.textContent = syncRuntime.inFlight ? '同步中...' : '立即同步';
+                    }
+                } else {
+                    setupView.classList.remove('hidden');
+                    connectedView.classList.add('hidden');
+                }
+            }
+        }
+
+        function exportJsonBackup() {
+            const payload = buildSyncPayload();
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `MONO简记_备份_${getTodayStr()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`已导出全量备份（${state.transactions.length} 笔）`);
+        }
+
+        function importJsonBackup(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(String(reader.result || ''));
+                    if (!parsed || !Array.isArray(parsed.transactions)) {
+                        showToast('备份文件格式不正确');
+                        return;
+                    }
+                    const { merged } = mergeSyncPayloads(buildSyncPayload(), parsed);
+                    state.transactions = merged.transactions;
+                    state.budget = merged.budget;
+                    state.currency = merged.currency;
+                    state.deletedIds = merged.deletedIds;
+                    state.settingsUpdatedAt = Date.now();
+                    saveData({ touchSettings: true });
+                    refreshAllViewsAfterSync();
+                    updateSyncUI();
+                    showToast(`已合并恢复 · 当前共 ${state.transactions.length} 笔`);
+                } catch (_) {
+                    showToast('读取备份文件失败');
+                }
+            };
+            reader.readAsText(file);
         }
 
         // ==================== 步骤 1 & 步骤 2 记账流程 ====================
@@ -1508,6 +2159,29 @@
             // 主屏幕指引弹窗
             document.getElementById('pwaGuideBtn').addEventListener('click', () => openModal('pwaModal'));
 
+            // 云端同步弹窗
+            document.getElementById('cloudSyncBtn').addEventListener('click', () => {
+                updateSyncUI();
+                openModal('syncModal');
+            });
+            document.getElementById('syncConnectForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                connectCloudSync(document.getElementById('syncTokenInput').value);
+            });
+            document.getElementById('syncNowBtn').addEventListener('click', () => {
+                syncWithCloud({ silent: false, forcePush: false });
+            });
+            document.getElementById('disconnectSyncBtn').addEventListener('click', disconnectCloudSync);
+            document.getElementById('exportJsonBtn').addEventListener('click', exportJsonBackup);
+            document.getElementById('importJsonBtn').addEventListener('click', () => {
+                document.getElementById('importJsonInput').click();
+            });
+            document.getElementById('importJsonInput').addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (file) importJsonBackup(file);
+                e.target.value = '';
+            });
+
             // 预算设置弹窗
             document.getElementById('editBudgetBtn').addEventListener('click', () => {
                 document.getElementById('budgetInput').value = state.budget;
@@ -1518,7 +2192,7 @@
                 const val = parseFloat(document.getElementById('budgetInput').value);
                 if (isNaN(val) || val < 0) return;
                 state.budget = val;
-                saveData();
+                saveData({ touchSettings: true });
                 renderAnalytics();
                 closeModal('budgetModal');
                 showToast('月度预算已更新');
@@ -1539,7 +2213,7 @@
                     state.currency = btn.dataset.curr;
                     document.getElementById('currencyBtn').textContent = state.currency;
                     document.getElementById('amountCurrencyTag').textContent = state.currency;
-                    saveData();
+                    saveData({ touchSettings: true });
                     updateTodaySpend();
                     if (state.activeTab === 'analytics') renderAnalytics();
                     closeModal('currencyModal');
@@ -1547,10 +2221,12 @@
                 });
             });
 
-            // 确认删除
+            // 确认删除（记录删除墓碑，确保跨设备同步删除）
             document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
                 if (!state.pendingDeleteId) return;
-                state.transactions = state.transactions.filter(t => t.id !== state.pendingDeleteId);
+                const deletedId = state.pendingDeleteId;
+                state.transactions = state.transactions.filter(t => t.id !== deletedId);
+                state.deletedIds[deletedId] = Date.now();
                 state.pendingDeleteId = null;
                 saveData();
                 updateTodaySpend();
@@ -1563,10 +2239,23 @@
             document.querySelectorAll('[data-close]').forEach(btn => {
                 btn.addEventListener('click', () => closeModal(btn.dataset.close));
             });
-            ['pwaModal', 'budgetModal', 'currencyModal', 'deleteModal'].forEach(id => {
+            ['pwaModal', 'budgetModal', 'currencyModal', 'deleteModal', 'syncModal'].forEach(id => {
                 document.getElementById(id).addEventListener('click', (e) => {
                     if (e.target.id === id) closeModal(id);
                 });
+            });
+
+            // 联网恢复 & 切回前台时自动拉取云端最新账单
+            window.addEventListener('online', () => {
+                if (syncConfig.token) syncWithCloud({ silent: true });
+            });
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && syncConfig.token) {
+                    const elapsed = Date.now() - (syncConfig.lastSyncedAt || 0);
+                    if (elapsed > 30000 || syncRuntime.status === 'pending') {
+                        syncWithCloud({ silent: true });
+                    }
+                }
             });
         }
 
@@ -1578,7 +2267,11 @@
             renderCategoryGrid();
             updateTodaySpend();
             initEvents();
+            updateSyncUI();
             handleDeepLink();
+            if (syncConfig.token) {
+                syncWithCloud({ silent: true });
+            }
         });
     </script>
 </body>
