@@ -415,28 +415,39 @@
 
     <!-- ================= 弹窗集合 ================= -->
 
-    <!-- 1. 添加到手机主屏幕指引弹窗 -->
+    <!-- 1. 添加到手机主屏幕与 iOS 小组件指引弹窗 -->
     <div id="pwaModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-5">
-        <div class="bg-carbon border border-hairline rounded-2xl max-w-sm w-full p-6 modal-in">
+        <div class="bg-carbon border border-hairline rounded-2xl max-w-sm w-full p-6 modal-in max-h-[88vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
-                <h3 class="text-sm font-semibold text-white">添加到手机主屏幕</h3>
+                <h3 class="text-sm font-semibold text-white">主屏幕与 iOS 小组件</h3>
                 <button type="button" data-close="pwaModal" class="text-zinc-500 hover:text-white">✕</button>
             </div>
-            <div class="space-y-4 text-xs text-zinc-300 leading-relaxed">
+            <div class="space-y-3.5 text-xs text-zinc-300 leading-relaxed">
+                <div class="p-3.5 rounded-xl bg-black border border-white/25 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <p class="font-mono text-white font-semibold">iOS 桌面小组件 (今日支出)</p>
+                        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface text-zinc-300">Scriptable</span>
+                    </div>
+                    <p class="text-zinc-400">
+                        在 iPhone 桌面实时显示<strong class="text-white">今日支出、本月预算进度</strong>（支持小号 / 中号 / 锁屏小组件，点击直达记账）：<br>
+                        1. 先在右上角云朵开启 <strong class="text-white">GitHub 云端同步</strong><br>
+                        2. App Store 免费下载 <strong class="text-white">Scriptable</strong>，打开点右上角 <strong class="text-white">+</strong>，粘贴下方脚本并命名为 <span class="font-mono text-white">MONO 简记</span><br>
+                        3. 长按 iPhone 桌面 → <strong class="text-white">+</strong> → 添加 <strong class="text-white">Scriptable</strong> 小组件 → 长按编辑选择 <span class="font-mono text-white">MONO 简记</span>
+                    </p>
+                    <button type="button" id="copyWidgetScriptBtn" class="w-full py-2.5 rounded-xl bg-white text-black text-xs font-bold active:scale-[0.98] transition flex items-center justify-center gap-1.5">
+                        <span>一键复制 iOS 小组件脚本</span>
+                    </button>
+                </div>
                 <div class="p-3.5 rounded-xl bg-black border border-hairline">
-                    <p class="font-mono text-white font-semibold mb-1">iOS (Safari)</p>
+                    <p class="font-mono text-white font-semibold mb-1">iOS 主屏幕图标 (Safari)</p>
                     <p class="text-zinc-400">1. 点击底部栏中间的 <strong class="text-white">分享图标</strong>（方框向上箭头）<br>2. 向下滑动选择 <strong class="text-white">添加到主屏幕</strong><br>3. 点击右上角 <strong class="text-white">添加</strong>，即可像原生 App 一样全屏秒开。</p>
                 </div>
                 <div class="p-3.5 rounded-xl bg-black border border-hairline">
                     <p class="font-mono text-white font-semibold mb-1">Android (Chrome)</p>
                     <p class="text-zinc-400">1. 点击浏览器右上角 <strong class="text-white">菜单 (⋮)</strong><br>2. 选择 <strong class="text-white">添加到主屏幕</strong> 或 <strong class="text-white">安装应用</strong><br>3. 确认后桌面将生成黑白极简快捷图标。</p>
                 </div>
-                <div class="p-3.5 rounded-xl bg-black border border-hairline">
-                    <p class="font-mono text-white font-semibold mb-1">iOS 桌面小组件 (Widget)</p>
-                    <p class="text-zinc-400">支持在网址后加 <span class="font-mono text-white">?cat=饮食</span> 直接跳到输入金额页。可在 iPhone <strong class="text-white">快捷指令</strong> App 创建“打开 URL”指令，再将其添加到桌面小组件。</p>
-                </div>
             </div>
-            <button type="button" data-close="pwaModal" class="mt-5 w-full py-2.5 rounded-xl bg-white text-black text-xs font-bold">知道了</button>
+            <button type="button" data-close="pwaModal" class="mt-4 w-full py-2.5 rounded-xl bg-surface border border-hairline text-zinc-200 text-xs font-semibold">关闭</button>
         </div>
     </div>
 
@@ -1411,6 +1422,77 @@
             reader.readAsText(file);
         }
 
+        let cachedWidgetScriptTemplate = '';
+
+        async function preloadWidgetScriptTemplate() {
+            if (cachedWidgetScriptTemplate) return cachedWidgetScriptTemplate;
+            try {
+                const resp = await fetch('./mono-ios-widget.js', { cache: 'no-store' });
+                if (resp.ok) {
+                    cachedWidgetScriptTemplate = await resp.text();
+                }
+            } catch (_) {}
+            return cachedWidgetScriptTemplate;
+        }
+
+        function copyTextFallback(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            ta.setSelectionRange(0, ta.value.length);
+            const ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            return ok;
+        }
+
+        async function copyIosWidgetScript() {
+            const btn = document.getElementById('copyWidgetScriptBtn');
+            const template = cachedWidgetScriptTemplate || await preloadWidgetScriptTemplate();
+            if (!template) {
+                showToast('脚本加载失败，请刷新重试');
+                return;
+            }
+
+            let scriptText = template;
+            const hasSync = Boolean(syncConfig.token);
+            if (hasSync) {
+                const safeToken = syncConfig.token.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                const safeGistId = (syncConfig.gistId || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                scriptText = scriptText
+                    .replace("const GITHUB_TOKEN = 'YOUR_GITHUB_TOKEN';", `const GITHUB_TOKEN = '${safeToken}';`)
+                    .replace("const GIST_ID = '';", `const GIST_ID = '${safeGistId}';`);
+            }
+
+            let copied = false;
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(scriptText);
+                    copied = true;
+                }
+            } catch (_) {}
+            if (!copied) {
+                copied = copyTextFallback(scriptText);
+            }
+
+            if (copied) {
+                if (btn) {
+                    const orig = btn.innerHTML;
+                    btn.innerHTML = '<span>✓ 已复制，去 Scriptable 粘贴即可</span>';
+                    setTimeout(() => { btn.innerHTML = orig; }, 2200);
+                }
+                showToast(hasSync
+                    ? '已复制小组件脚本（已自动填入云端同步配置）'
+                    : '已复制脚本（请先开启云端同步或在脚本内填 Token）'
+                );
+            } else {
+                showToast('复制失败，请允许剪贴板权限');
+            }
+        }
+
         // ==================== 步骤 1 & 步骤 2 记账流程 ====================
 
         function renderCategoryGrid() {
@@ -2160,8 +2242,12 @@
             // CSV 导出
             document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
 
-            // 主屏幕指引弹窗
-            document.getElementById('pwaGuideBtn').addEventListener('click', () => openModal('pwaModal'));
+            // 主屏幕与 iOS 小组件指引弹窗
+            document.getElementById('pwaGuideBtn').addEventListener('click', () => {
+                preloadWidgetScriptTemplate();
+                openModal('pwaModal');
+            });
+            document.getElementById('copyWidgetScriptBtn').addEventListener('click', copyIosWidgetScript);
 
             // 云端同步弹窗
             document.getElementById('cloudSyncBtn').addEventListener('click', () => {
