@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>简记 · MONO</title>
+
+    <!-- PWA & 手机主屏幕快捷方式配置 -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="简记">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#000000">
+
+    <!-- 内联主屏幕图标与 Manifest（页面加载时自动渲染 512x512 高清方案 B 图标） -->
+    <link id="appleTouchIcon" rel="apple-touch-icon" href="">
+    <link id="faviconLink" rel="icon" type="image/png" href="">
+    <link id="pwaManifest" rel="manifest" href="">
+
+    <!-- Tailwind CSS & Chart.js -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- 字体：Inter + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"PingFang SC"', '"Microsoft YaHei"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+                    },
+                    colors: {
+                        pure: '#000000',
+                        carbon: '#111113',
+                        surface: '#18181B',
+                        hairline: 'rgba(255, 255, 255, 0.12)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+        html, body {
+            background-color: #000000;
+            color: #FFFFFF;
+            overscroll-behavior-y: none;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        /* 安全区适配 */
+        .pt-safe {
+            padding-top: max(14px, env(safe-area-inset-top));
+        }
+        .pb-safe {
+            padding-bottom: max(14px, env(safe-area-inset-bottom));
+        }
+        /* 极细边框 */
+        .border-hairline {
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+        .border-hairline-strong {
+            border-color: rgba(255, 255, 255, 0.24);
+        }
+        /* 丝滑步骤切换动画 */
+        .step-panel {
+            transition: opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1), transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .step-hidden-left {
+            opacity: 0;
+            transform: translateX(-20px);
+            pointer-events: none;
+            position: absolute;
+            inset: 0;
+        }
+        .step-hidden-right {
+            opacity: 0;
+            transform: translateX(20px);
+            pointer-events: none;
+            position: absolute;
+            inset: 0;
+        }
+        .step-active {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: auto;
+            position: relative;
+        }
+        /* 按键反馈 */
+        .key-btn {
+            transition: transform 0.08s ease, background-color 0.12s ease;
+        }
+        .key-btn:active {
+            transform: scale(0.94);
+            background-color: rgba(255, 255, 255, 0.16);
+        }
+        /* 隐藏滚动条但保留滚动 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* 弹窗动画 */
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.95) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-in {
+            animation: modalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex justify-center bg-black text-white font-sans antialiased selection:bg-white selection:text-black">
+
+    <!-- 移动端原生框架容器（桌面端居中显示） -->
+    <div class="w-full max-w-md min-h-screen flex flex-col bg-black relative md:border-x md:border-hairline overflow-x-hidden">
+
+        <!-- ================= 顶部极简栏 ================= -->
+        <header class="pt-safe px-5 pb-3 flex items-center justify-between border-b border-hairline bg-black/90 backdrop-blur-md sticky top-0 z-30">
+            <div class="flex items-center gap-2.5">
+                <!-- 方案 B：左细右粗极简波浪 M 图标 -->
+                <div class="w-7 h-7 rounded-lg bg-black border border-hairline flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M16 74 C21 60, 26 42, 33 42 C39 42, 43 56, 48 67 C49.5 70, 51.5 70, 53 66 C57 53, 62 24, 69 24 C76 24, 80 48, 84 71 A 4.8 4.8 0 0 1 74.8 73.2 C71.5 55, 69 36, 68.5 36 C67.5 36, 63 59, 58 71 C54 79, 46 79, 42 70 C38 61, 35 48, 33 48 C30.5 48, 24.5 63, 17.5 74.5 Z" fill="#FFFFFF"/>
+                    </svg>
+                </div>
+                <span class="text-sm font-mono font-semibold tracking-widest uppercase">MONO // 简记</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <!-- 货币切换 -->
+                <button id="currencyBtn" type="button" class="h-8 px-2.5 rounded-lg bg-carbon border border-hairline text-xs font-mono font-medium text-zinc-300 hover:text-white hover:border-hairline-strong transition">
+                    RM
+                </button>
+                <!-- 添加到主屏幕指引 -->
+                <button id="pwaGuideBtn" type="button" class="h-8 px-2.5 rounded-lg bg-carbon border border-hairline text-xs font-medium text-zinc-300 hover:text-white hover:border-hairline-strong transition flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3"/>
+                    </svg>
+                    <span>主屏快捷</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ================= 主视图容器 ================= -->
+        <main class="flex-1 relative flex flex-col pb-24">
+
+            <!-- ==================== 页面 1：极速记账 ==================== -->
+            <section id="viewRecord" class="flex-1 flex flex-col relative overflow-hidden">
+
+                <!-- 步骤 1：选择消费类别 (2x4 网格) -->
+                <div id="stepCategory" class="step-panel step-active flex-1 flex flex-col px-5 pt-5 pb-4">
+                    <!-- 今日花费微弱提示 -->
+                    <div class="flex items-baseline justify-between mb-5">
+                        <div>
+                            <p class="text-[11px] font-mono uppercase tracking-widest text-zinc-500">STEP 01 / CATEGORY</p>
+                            <h1 class="text-lg font-semibold tracking-tight text-white mt-0.5">选择消费类别</h1>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[11px] text-zinc-500">今日已花</p>
+                            <p id="todaySpendLabel" class="text-sm font-mono font-semibold text-zinc-200 tabular-nums">RM 0.00</p>
+                        </div>
+                    </div>
+
+                    <!-- 8 个固定类别 2x4 网格 -->
+                    <div id="categoryGrid" class="grid grid-cols-2 gap-3 flex-1 content-start">
+                        <!-- 由 JS 动态渲染 -->
+                    </div>
+                </div>
+
+                <!-- 步骤 2：输入金额 + 确认 -->
+                <div id="stepAmount" class="step-panel step-hidden-right flex-1 flex flex-col justify-between px-5 pt-4 pb-3">
+                    <!-- 顶部：返回按钮 + 已选类别胶囊 -->
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <button id="backToCatBtn" type="button" class="h-9 px-3 rounded-xl bg-carbon border border-hairline text-xs font-medium text-zinc-300 hover:text-white flex items-center gap-1.5 active:scale-95 transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+                                <span>重选类别</span>
+                            </button>
+                            <div id="selectedCategoryPill" class="h-9 px-3.5 rounded-xl bg-white text-black text-xs font-semibold flex items-center gap-2">
+                                <!-- JS 填充图标与名称 -->
+                            </div>
+                        </div>
+
+                        <!-- 超大高对比度金额显示 -->
+                        <div class="bg-carbon border border-hairline rounded-2xl p-5 mb-3">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-[11px] font-mono uppercase tracking-widest text-zinc-500">AMOUNT</span>
+                                <span id="amountCurrencyTag" class="text-xs font-mono text-zinc-400">RM</span>
+                            </div>
+                            <div class="flex items-baseline justify-end gap-1.5 overflow-hidden">
+                                <span id="amountDisplay" class="text-4xl sm:text-5xl font-mono font-bold tracking-tight text-white tabular-nums truncate">0</span>
+                                <span class="w-0.5 h-8 bg-white animate-pulse rounded-full"></span>
+                            </div>
+                        </div>
+
+                        <!-- 紧凑备注 + 日期选择 -->
+                        <div class="grid grid-cols-5 gap-2 mb-3">
+                            <input type="text" id="noteInput" maxlength="40" placeholder="添加备注（选填）..."
+                                class="col-span-3 h-11 px-3.5 rounded-xl bg-carbon border border-hairline text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/50 transition">
+                            <input type="date" id="dateInput"
+                                class="col-span-2 h-11 px-2.5 rounded-xl bg-carbon border border-hairline text-xs font-mono text-zinc-200 focus:outline-none focus:border-white/50 transition [color-scheme:dark]">
+                        </div>
+                    </div>
+
+                    <!-- 自定义触感数字键盘 -->
+                    <div class="space-y-2.5">
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" data-key="1" class="key-btn h-13 py-3.5 rounded-xl bg-carbon border border-hairline text-xl font-mono font-medium text-white">1</button>
+                            <button type="button" data-key="2" class="key-btn h-13 py-3.5 rounded-xl bg-carbon border border-hairline text-xl font-mono font-medium text-white">2</button>
+                            <button type="button" data-key="3" class="key-btn h-13 py-3.5 rounded-xl bg-carbon border border-hairline text-xl font-mono font-medium text-white">3</button>
+
+                            <button type="button" data-key="4" class="key-btn h-13 py-3.5 rounded-xl bg-carbon border border-hairline text-xl font-mono font-medium text-white">4</button>
+                            <button type="button" data-key="5" class="key-btn h-13 py-3.5 rounded-xl bg-carbon border border-hairline text-xl font-mono font-medium text-white">5</button>
+                            <button type="button" data-key="6" class="key-btn h-13 py-3.5 rounded-xl bg-carbon border border-hairline text-xl font-mono font-medium text-white">6</button>
+
+                            <button type="button" data-key="7" class="key-btn h-13 py-3.5 rounded-xl bg-carbon border border-hairline text-xl font-mono font-medium text-white">7</button>
+                            <button type="button" data-key="8" class="key-btn h-13 py-3.5 rounded-xl bg-carbon border border-hairline text-xl font-mono font-medium text-white">8</button>
+                            <button type="button" data-key="9" class="key-btn h-13 py-3.5 rounded-xl bg-carbon border border-hairline text-xl font-mono font-medium text-white">9</button>
+
+                            <button type="button" data-key="." class="key-btn h-13 py-3.5 rounded-xl bg-carbon border border-hairline text-xl font-mono font-medium text-zinc-300">.</button>
+                            <button type="button" data-key="0" class="key-btn h-13 py-3.5 rounded-xl bg-carbon border border-hairline text-xl font-mono font-medium text-white">0</button>
+                            <button type="button" data-key="back" class="key-btn h-13 py-3.5 rounded-xl bg-carbon border border-hairline text-zinc-300 flex items-center justify-center" title="退格">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9.75L14.25 12m0 0l2.25 2.25M14.25 12l2.25-2.25M14.25 12L12 14.25m-2.58 4.92l-6.375-6.375a1.125 1.125 0 010-1.59L9.42 4.83c.211-.211.498-.33.796-.33H19.5a2.25 2.25 0 012.25 2.25v10.5a2.25 2.25 0 01-2.25 2.25h-9.284c-.298 0-.585-.119-.796-.33z"/></svg>
+                            </button>
+                        </div>
+
+                        <!-- 底部操作行：清空 + 确认记账 -->
+                        <div class="grid grid-cols-4 gap-2">
+                            <button type="button" data-key="clear" class="key-btn col-span-1 h-13 py-3.5 rounded-xl bg-carbon border border-hairline text-xs font-mono font-semibold text-zinc-400 hover:text-white">
+                                CLR
+                            </button>
+                            <button type="button" id="submitExpenseBtn" class="col-span-3 h-13 py-3.5 rounded-xl bg-white text-black text-sm font-bold tracking-wide active:scale-[0.98] transition flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,255,255,0.15)]">
+                                <span>确认记账</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 页面 2：消费分析与总结 ==================== -->
+            <section id="viewAnalytics" class="hidden flex-1 flex flex-col px-5 pt-4 pb-6 space-y-4">
+
+                <!-- 月份切换 + 快捷操作 -->
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center bg-carbon border border-hairline rounded-xl p-1">
+                        <button id="prevMonthBtn" type="button" class="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/10 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+                        </button>
+                        <span id="currentMonthLabel" class="px-2.5 text-xs font-mono font-semibold text-white tabular-nums">2026年12月</span>
+                        <button id="nextMonthBtn" type="button" class="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/10 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <button id="sampleDataBtn" type="button" class="h-9 px-2.5 rounded-xl bg-carbon border border-hairline text-[11px] font-medium text-zinc-300 hover:text-white hover:border-hairline-strong transition">
+                            示例数据
+                        </button>
+                        <button id="exportCsvBtn" type="button" class="h-9 px-2.5 rounded-xl bg-white text-black text-[11px] font-semibold hover:bg-zinc-200 transition">
+                            导出 CSV
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 分段切换：概览分析 / 消费明细 -->
+                <div class="grid grid-cols-2 bg-carbon border border-hairline rounded-xl p-1">
+                    <button id="subTabOverview" type="button" class="py-2 rounded-lg text-xs font-semibold transition bg-white text-black">概览分析</button>
+                    <button id="subTabHistory" type="button" class="py-2 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white">消费明细</button>
+                </div>
+
+                <!-- 子视图 A：概览分析 -->
+                <div id="analyticsOverview" class="space-y-4">
+                    <!-- 核心数据汇总卡片 -->
+                    <div class="bg-carbon border border-hairline rounded-2xl p-5">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <p class="text-[11px] font-mono uppercase tracking-widest text-zinc-500">MONTHLY SPEND</p>
+                                <div id="monthlyTotalEl" class="text-3xl font-mono font-bold text-white tabular-nums mt-1">RM 0.00</div>
+                            </div>
+                            <button id="editBudgetBtn" type="button" class="px-2.5 py-1 rounded-lg border border-hairline text-[11px] text-zinc-400 hover:text-white hover:border-hairline-strong transition">
+                                设置预算
+                            </button>
+                        </div>
+
+                        <!-- 次级指标 -->
+                        <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-hairline">
+                            <div>
+                                <p class="text-[11px] text-zinc-500">日均消费</p>
+                                <p id="dailyAvgEl" class="text-sm font-mono font-semibold text-zinc-200 tabular-nums mt-0.5">RM 0.00</p>
+                            </div>
+                            <div>
+                                <p class="text-[11px] text-zinc-500">消费笔数</p>
+                                <p id="txCountEl" class="text-sm font-mono font-semibold text-zinc-200 tabular-nums mt-0.5">0 笔</p>
+                            </div>
+                        </div>
+
+                        <!-- 月度预算进度条 -->
+                        <div class="mt-4 pt-4 border-t border-hairline">
+                            <div class="flex items-center justify-between text-xs mb-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-zinc-400">月度预算</span>
+                                    <span id="budgetAlertTag" class="hidden px-1.5 py-0.5 rounded bg-white text-black text-[10px] font-mono font-bold">OVER</span>
+                                </div>
+                                <span id="budgetRatioEl" class="font-mono text-zinc-300 tabular-nums">0%</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+                                <div id="budgetBarEl" class="h-full bg-white rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                            <div class="flex items-center justify-between text-[11px] font-mono text-zinc-500 mt-1.5 tabular-nums">
+                                <span id="budgetLeftEl">剩余 RM 0.00</span>
+                                <span id="budgetLimitEl">上限 RM 3,000</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 智能消费洞察与总结 -->
+                    <div class="bg-carbon border border-hairline rounded-2xl p-5">
+                        <div class="flex items-center gap-2 mb-3">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
+                            <h2 class="text-xs font-mono uppercase tracking-widest text-zinc-300">消费洞察与总结</h2>
+                        </div>
+                        <ul id="insightsList" class="space-y-2.5 text-xs text-zinc-300 leading-relaxed">
+                            <!-- JS 动态生成 -->
+                        </ul>
+                    </div>
+
+                    <!-- 类别占比环形图 + 排行榜 -->
+                    <div class="bg-carbon border border-hairline rounded-2xl p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-xs font-mono uppercase tracking-widest text-zinc-300">类别占比</h2>
+                            <span class="text-[11px] font-mono text-zinc-500">8 CATEGORIES</span>
+                        </div>
+                        <div id="donutEmpty" class="hidden py-10 text-center text-xs text-zinc-500">本月暂无消费记录</div>
+                        <div id="donutWrapper" class="space-y-5">
+                            <div class="h-44 relative flex items-center justify-center">
+                                <canvas id="donutChart"></canvas>
+                            </div>
+                            <div id="categoryRankList" class="space-y-3">
+                                <!-- JS 渲染排行 -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 每日消费趋势图 -->
+                    <div class="bg-carbon border border-hairline rounded-2xl p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-xs font-mono uppercase tracking-widest text-zinc-300">每日消费趋势</h2>
+                            <span class="text-[11px] font-mono text-zinc-500">DAILY BURN</span>
+                        </div>
+                        <div class="h-44 relative">
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 子视图 B：消费明细 -->
+                <div id="analyticsHistory" class="hidden space-y-3">
+                    <!-- 类别筛选横向胶囊 -->
+                    <div id="historyFilterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                        <!-- JS 渲染筛选按钮 -->
+                    </div>
+
+                    <!-- 明细列表 -->
+                    <div id="historyList" class="bg-carbon border border-hairline rounded-2xl divide-y divide-white/10 overflow-hidden">
+                        <!-- JS 渲染 -->
+                    </div>
+                    <div id="historyEmpty" class="hidden bg-carbon border border-hairline rounded-2xl py-12 text-center text-xs text-zinc-500">
+                        暂无符合条件的消费明细
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ================= 底部极简导航栏 ================= -->
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-black/90 backdrop-blur-lg border-t border-hairline pb-safe z-30">
+            <div class="grid grid-cols-2 px-6 pt-2.5 pb-1 gap-4">
+                <button id="navRecord" type="button" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-white transition">
+                    <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                    <span class="text-[11px] font-semibold tracking-wider">记账</span>
+                </button>
+                <button id="navAnalytics" type="button" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-zinc-500 hover:text-zinc-300 transition">
+                    <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+                    <span class="text-[11px] font-semibold tracking-wider">分析</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- ================= 弹窗集合 ================= -->
+
+    <!-- 1. 添加到手机主屏幕指引弹窗 -->
+    <div id="pwaModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-5">
+        <div class="bg-carbon border border-hairline rounded-2xl max-w-sm w-full p-6 modal-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-semibold text-white">添加到手机主屏幕</h3>
+                <button type="button" data-close="pwaModal" class="text-zinc-500 hover:text-white">✕</button>
+            </div>
+            <div class="space-y-4 text-xs text-zinc-300 leading-relaxed">
+                <div class="p-3.5 rounded-xl bg-black border border-hairline">
+                    <p class="font-mono text-white font-semibold mb-1">iOS (Safari)</p>
+                    <p class="text-zinc-400">1. 点击底部栏中间的 <strong class="text-white">分享图标</strong>（方框向上箭头）<br>2. 向下滑动选择 <strong class="text-white">添加到主屏幕</strong><br>3. 点击右上角 <strong class="text-white">添加</strong>，即可像原生 App 一样全屏秒开。</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-black border border-hairline">
+                    <p class="font-mono text-white font-semibold mb-1">Android (Chrome)</p>
+                    <p class="text-zinc-400">1. 点击浏览器右上角 <strong class="text-white">菜单 (⋮)</strong><br>2. 选择 <strong class="text-white">添加到主屏幕</strong> 或 <strong class="text-white">安装应用</strong><br>3. 确认后桌面将生成黑白极简快捷图标。</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-black border border-hairline">
+                    <p class="font-mono text-white font-semibold mb-1">iOS 桌面小组件 (Widget)</p>
+                    <p class="text-zinc-400">支持在网址后加 <span class="font-mono text-white">?cat=饮食</span> 直接跳到输入金额页。可在 iPhone <strong class="text-white">快捷指令</strong> App 创建“打开 URL”指令，再将其添加到桌面小组件。</p>
+                </div>
+            </div>
+            <button type="button" data-close="pwaModal" class="mt-5 w-full py-2.5 rounded-xl bg-white text-black text-xs font-bold">知道了</button>
+        </div>
+    </div>
+
+    <!-- 2. 设置预算弹窗 -->
+    <div id="budgetModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-5">
+        <div class="bg-carbon border border-hairline rounded-2xl max-w-xs w-full p-6 modal-in">
+            <h3 class="text-sm font-semibold text-white mb-1">设置月度预算</h3>
+            <p class="text-xs text-zinc-500 mb-4">设定每月的总消费上限</p>
+            <form id="budgetForm" class="space-y-4">
+                <input type="number" id="budgetInput" min="0" step="1" required
+                    class="w-full px-3.5 py-3 rounded-xl bg-black border border-hairline text-lg font-mono font-bold text-white focus:outline-none focus:border-white">
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" data-close="budgetModal" class="py-2.5 rounded-xl bg-surface text-zinc-300 text-xs font-semibold">取消</button>
+                    <button type="submit" class="py-2.5 rounded-xl bg-white text-black text-xs font-bold">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. 货币切换弹窗 -->
+    <div id="currencyModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-5">
+        <div class="bg-carbon border border-hairline rounded-2xl max-w-xs w-full p-6 modal-in">
+            <h3 class="text-sm font-semibold text-white mb-3">选择显示货币</h3>
+            <div class="grid grid-cols-2 gap-2" id="currencyOptions">
+                <button type="button" data-curr="RM" class="curr-opt py-3 rounded-xl border border-hairline font-mono text-sm font-semibold">RM (MYR)</button>
+                <button type="button" data-curr="¥" class="curr-opt py-3 rounded-xl border border-hairline font-mono text-sm font-semibold">¥ (CNY)</button>
+                <button type="button" data-curr="S$" class="curr-opt py-3 rounded-xl border border-hairline font-mono text-sm font-semibold">S$ (SGD)</button>
+                <button type="button" data-curr="$" class="curr-opt py-3 rounded-xl border border-hairline font-mono text-sm font-semibold">$ (USD)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. 删除确认弹窗 -->
+    <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-5">
+        <div class="bg-carbon border border-hairline rounded-2xl max-w-xs w-full p-6 modal-in text-center">
+            <h3 class="text-sm font-semibold text-white">删除这条消费记录？</h3>
+            <p class="text-xs text-zinc-500 mt-1.5 mb-5">删除后无法恢复，统计图表将同步更新。</p>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-close="deleteModal" class="py-2.5 rounded-xl bg-surface text-zinc-300 text-xs font-semibold">取消</button>
+                <button type="button" id="confirmDeleteBtn" class="py-2.5 rounded-xl bg-white text-black text-xs font-bold">确认删除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 极简黑白 Toast 提示 -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-2 transition-all duration-200">
+        <div id="toastInner" class="px-4 py-2 rounded-full bg-white text-black text-xs font-semibold shadow-2xl flex items-center gap-2 whitespace-nowrap">
+            <span>已记录</span>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * MONO // 简记 - 科技感黑白个人记账核心逻辑
+         */
+
+        const STORAGE_KEY = 'mono_tracker_v1';
+
+        // 严格按照用户指定的 8 个日常消费类别 + 极简线性 SVG 图标
+        const CATEGORIES = [
+            {
+                id: '运动',
+                name: '运动',
+                en: 'SPORTS',
+                color: '#FFFFFF',
+                svg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10v4m3-6v8m12-8v8m3-6v4M6 12h12"/></svg>`
+            },
+            {
+                id: '饮食',
+                name: '饮食',
+                en: 'FOOD',
+                color: '#E4E4E7',
+                svg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 3v7a4 4 0 004 4v7m0-18v7m4-7v7a4 4 0 01-4 4m10-11v18m0-18c2 0 3 2 3 5s-1 5-3 5"/></svg>`
+            },
+            {
+                id: '酒类',
+                name: '酒类',
+                en: 'ALCOHOL',
+                color: '#D4D4D8',
+                svg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3h8l-1 7a3 3 0 01-3 3 3 3 0 01-3-3L8 3zm4 10v7m-3 0h6"/></svg>`
+            },
+            {
+                id: '汽油',
+                name: '汽油',
+                en: 'FUEL',
+                color: '#A1A1AA',
+                svg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 20V6a2 2 0 012-2h6a2 2 0 012 2v14M4 20h12M8 8h4m3 3h2a2 2 0 012 2v4a1.5 1.5 0 003 0v-6l-2-2"/></svg>`
+            },
+            {
+                id: '交通卡',
+                name: '交通卡',
+                en: 'TRANSIT',
+                color: '#71717A',
+                svg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h4"/></svg>`
+            },
+            {
+                id: '日常用品',
+                name: '日常用品',
+                en: 'DAILY',
+                color: '#52525B',
+                svg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 8h12l-1 12H7L6 8zm3 0V6a3 3 0 016 0v2"/></svg>`
+            },
+            {
+                id: '理发',
+                name: '理发',
+                en: 'HAIRCUT',
+                color: '#3F3F46',
+                svg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="6.5" cy="17.5" r="2.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M8.5 8.5L20 18M8.5 15.5L20 6"/></svg>`
+            },
+            {
+                id: '电话费',
+                name: '电话费',
+                en: 'TELECOM',
+                color: '#27272A',
+                svg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path stroke-linecap="round" d="M11 18h2"/></svg>`
+            }
+        ];
+
+        // 全局状态
+        const state = {
+            transactions: [],
+            budget: 3000,
+            currency: 'RM',
+            activeTab: 'record',      // 'record' | 'analytics'
+            analyticsSubTab: 'overview', // 'overview' | 'history'
+            currentMonth: getTodayMonth(),
+            selectedCategory: null,
+            amountStr: '0',
+            historyFilter: 'all',
+            pendingDeleteId: null
+        };
+
+        let donutChartInstance = null;
+        let trendChartInstance = null;
+        let toastTimer = null;
+
+        // ==================== 工具函数 ====================
+
+        /**
+         * 动态生成 512x512 高清方案 B（左细右粗波浪 M）PNG 图标
+         * 并注入 apple-touch-icon、favicon 与 PWA manifest，确保 iOS 主屏幕显示清晰
+         */
+        function generateAppIcon() {
+            try {
+                const size = 512;
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+
+                // 纯黑满铺背景（iOS 会自动裁切圆角）
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(0, 0, size, size);
+
+                // 通过 Catmull-Rom 风格分段三次贝塞尔采样绘制平滑“左细右粗”波浪 M
+                const segments = [
+                    // 左下起点 -> 左侧小波峰
+                    { p0: [92, 374], p1: [118, 305], p2: [142, 224], p3: [168, 224] },
+                    // 左侧小波峰 -> 中间波谷
+                    { p0: [168, 224], p1: [194, 224], p2: [222, 368], p3: [254, 368] },
+                    // 中间波谷 -> 右侧大波峰
+                    { p0: [254, 368], p1: [286, 368], p2: [312, 138], p3: [348, 138] },
+                    // 右侧大波峰 -> 右下粗尾
+                    { p0: [348, 138], p1: [380, 138], p2: [400, 260], p3: [418, 364] }
+                ];
+
+                const stepsPerSeg = 60;
+                const totalSteps = segments.length * stepsPerSeg;
+                ctx.fillStyle = '#FFFFFF';
+
+                let stepIndex = 0;
+                segments.forEach(seg => {
+                    for (let i = 0; i <= stepsPerSeg; i++) {
+                        const t = i / stepsPerSeg;
+                        const mt = 1 - t;
+                        const x = mt * mt * mt * seg.p0[0] + 3 * mt * mt * t * seg.p1[0] + 3 * mt * t * t * seg.p2[0] + t * t * t * seg.p3[0];
+                        const y = mt * mt * mt * seg.p0[1] + 3 * mt * mt * t * seg.p1[1] + 3 * mt * t * t * seg.p2[1] + t * t * t * seg.p3[1];
+
+                        const progress = stepIndex / totalSteps;
+                        // 半径从 2.5px 平滑渐变加粗至 22px
+                        const radius = 2.5 + Math.pow(progress, 1.15) * 19.5;
+
+                        ctx.beginPath();
+                        ctx.arc(x, y, radius, 0, Math.PI * 2);
+                        ctx.fill();
+                        stepIndex++;
+                    }
+                });
+
+                const pngUrl = canvas.toDataURL('image/png');
+                document.getElementById('appleTouchIcon').href = pngUrl;
+                document.getElementById('faviconLink').href = pngUrl;
+
+                const manifestObj = {
+                    name: 'MONO // 简记',
+                    short_name: '简记',
+                    start_url: '.',
+                    display: 'standalone',
+                    background_color: '#000000',
+                    theme_color: '#000000',
+                    icons: [
+                        { src: pngUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                    ]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+                document.getElementById('pwaManifest').href = URL.createObjectURL(manifestBlob);
+            } catch (e) {
+                console.error('Icon generation error:', e);
+            }
+        }
+
+        /**
+         * 支持通过 URL 参数 (?cat=饮食) 一键直达金额输入页（适配 iOS 快捷指令/小组件）
+         */
+        function handleDeepLink() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const catParam = params.get('cat');
+                if (catParam && CATEGORIES.some(c => c.id === catParam)) {
+                    goToStepAmount(catParam);
+                }
+            } catch (e) {
+                console.error('DeepLink error:', e);
+            }
+        }
+
+        function getTodayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function getTodayMonth() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        function getPrevMonthStr(monthStr) {
+            const [y, m] = monthStr.split('-').map(Number);
+            const d = new Date(y, m - 2, 1);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        function formatMonthLabel(monthStr) {
+            const [y, m] = monthStr.split('-');
+            return `${y}年${parseInt(m, 10)}月`;
+        }
+
+        function formatMoney(num) {
+            const val = Number(num) || 0;
+            return `${state.currency} ${val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+
+        function getCat(id) {
+            return CATEGORIES.find(c => c.id === id) || CATEGORIES[0];
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            document.getElementById('toastInner').textContent = msg;
+            el.classList.remove('opacity-0', '-translate-y-2');
+            el.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.classList.add('opacity-0', '-translate-y-2');
+                el.classList.remove('opacity-100', 'translate-y-0');
+            }, 2200);
+        }
+
+        // ==================== 持久化 ====================
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state.transactions = Array.isArray(parsed.transactions) ? parsed.transactions : [];
+                    if (typeof parsed.budget === 'number') state.budget = parsed.budget;
+                    if (parsed.currency) state.currency = parsed.currency;
+                }
+            } catch (e) {
+                console.error('Load error:', e);
+            }
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    transactions: state.transactions,
+                    budget: state.budget,
+                    currency: state.currency
+                }));
+            } catch (e) {
+                showToast('存储空间不足');
+            }
+        }
+
+        // ==================== 步骤 1 & 步骤 2 记账流程 ====================
+
+        function renderCategoryGrid() {
+            const grid = document.getElementById('categoryGrid');
+            grid.innerHTML = CATEGORIES.map(cat => `
+                <button type="button" data-cat="${cat.id}"
+                    class="cat-card group relative flex flex-col justify-between p-4 min-h-[100px] rounded-2xl bg-carbon border border-hairline hover:border-white/40 active:scale-[0.96] active:bg-white active:text-black transition text-left">
+                    <div class="flex items-center justify-between w-full">
+                        <span class="text-white group-active:text-black transition">${cat.svg}</span>
+                        <span class="text-[10px] font-mono tracking-widest text-zinc-600 group-active:text-black/60">${cat.en}</span>
+                    </div>
+                    <div class="mt-3">
+                        <span class="text-sm font-semibold tracking-wide">${cat.name}</span>
+                    </div>
+                </button>
+            `).join('');
+
+            grid.querySelectorAll('.cat-card').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    goToStepAmount(btn.dataset.cat);
+                });
+            });
+        }
+
+        function updateTodaySpend() {
+            const today = getTodayStr();
+            const sum = state.transactions
+                .filter(t => t.date === today)
+                .reduce((acc, t) => acc + Number(t.amount), 0);
+            document.getElementById('todaySpendLabel').textContent = formatMoney(sum);
+        }
+
+        function goToStepAmount(catId) {
+            state.selectedCategory = catId;
+            state.amountStr = '0';
+            document.getElementById('noteInput').value = '';
+            document.getElementById('dateInput').value = getTodayStr();
+
+            const cat = getCat(catId);
+            document.getElementById('selectedCategoryPill').innerHTML = `
+                <span class="scale-75 origin-left -mr-1">${cat.svg}</span>
+                <span>${cat.name}</span>
+            `;
+            document.getElementById('amountCurrencyTag').textContent = state.currency;
+            updateAmountDisplay();
+
+            // 丝滑切换动画
+            const step1 = document.getElementById('stepCategory');
+            const step2 = document.getElementById('stepAmount');
+            step1.classList.remove('step-active');
+            step1.classList.add('step-hidden-left');
+            step2.classList.remove('step-hidden-right');
+            step2.classList.add('step-active');
+        }
+
+        function goToStepCategory() {
+            const step1 = document.getElementById('stepCategory');
+            const step2 = document.getElementById('stepAmount');
+            step2.classList.remove('step-active');
+            step2.classList.add('step-hidden-right');
+            step1.classList.remove('step-hidden-left');
+            step1.classList.add('step-active');
+        }
+
+        function handleKeypad(key) {
+            if (key === 'clear') {
+                state.amountStr = '0';
+            } else if (key === 'back') {
+                state.amountStr = state.amountStr.length > 1 ? state.amountStr.slice(0, -1) : '0';
+            } else if (key === '.') {
+                if (!state.amountStr.includes('.')) {
+                    state.amountStr += '.';
+                }
+            } else {
+                // 数字 0-9
+                if (state.amountStr === '0') {
+                    state.amountStr = key;
+                } else {
+                    const parts = state.amountStr.split('.');
+                    if (parts[1] && parts[1].length >= 2) return; // 最多两位小数
+                    if (parts[0].length >= 7 && !state.amountStr.includes('.')) return; // 防止溢出
+                    state.amountStr += key;
+                }
+            }
+            updateAmountDisplay();
+        }
+
+        function updateAmountDisplay() {
+            document.getElementById('amountDisplay').textContent = state.amountStr;
+        }
+
+        function submitExpense() {
+            const amount = parseFloat(state.amountStr);
+            if (!amount || amount <= 0) {
+                showToast('请输入有效金额');
+                return;
+            }
+
+            const date = document.getElementById('dateInput').value || getTodayStr();
+            const note = document.getElementById('noteInput').value.trim();
+
+            const record = {
+                id: `m_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                category: state.selectedCategory,
+                amount,
+                date,
+                note
+            };
+
+            state.transactions.unshift(record);
+            saveData();
+            updateTodaySpend();
+
+            showToast(`已记录 · ${record.category} ${formatMoney(amount)}`);
+            goToStepCategory();
+        }
+
+        // ==================== 分析与总结页面 ====================
+
+        function getMonthTx(monthStr = state.currentMonth) {
+            return state.transactions.filter(t => t.date.startsWith(monthStr));
+        }
+
+        function renderAnalytics() {
+            document.getElementById('currentMonthLabel').textContent = formatMonthLabel(state.currentMonth);
+            const monthTx = getMonthTx();
+            const total = monthTx.reduce((s, t) => s + Number(t.amount), 0);
+
+            // 计算当月已过天数
+            const [y, m] = state.currentMonth.split('-').map(Number);
+            const daysInMonth = new Date(y, m, 0).getDate();
+            const now = new Date();
+            const isCurrent = now.getFullYear() === y && (now.getMonth() + 1) === m;
+            const passedDays = isCurrent ? now.getDate() : daysInMonth;
+            const dailyAvg = passedDays > 0 ? total / passedDays : 0;
+
+            // 1. 汇总卡片
+            document.getElementById('monthlyTotalEl').textContent = formatMoney(total);
+            document.getElementById('dailyAvgEl').textContent = formatMoney(dailyAvg);
+            document.getElementById('txCountEl').textContent = `${monthTx.length} 笔`;
+
+            // 预算进度
+            const budget = state.budget;
+            const ratio = budget > 0 ? (total / budget) * 100 : 0;
+            const left = budget - total;
+
+            document.getElementById('budgetRatioEl').textContent = `${Math.round(ratio)}%`;
+            document.getElementById('budgetBarEl').style.width = `${Math.min(ratio, 100)}%`;
+            document.getElementById('budgetLimitEl').textContent = `上限 ${formatMoney(budget)}`;
+
+            const alertTag = document.getElementById('budgetAlertTag');
+            if (budget > 0 && left < 0) {
+                document.getElementById('budgetLeftEl').textContent = `超支 ${formatMoney(Math.abs(left))}`;
+                alertTag.classList.remove('hidden');
+            } else {
+                document.getElementById('budgetLeftEl').textContent = `剩余 ${formatMoney(Math.max(left, 0))}`;
+                alertTag.classList.add('hidden');
+            }
+
+            // 2. 智能消费洞察与总结
+            renderInsights(monthTx, total, dailyAvg, daysInMonth, passedDays, isCurrent);
+
+            // 3. 图表
+            renderCharts(monthTx, total, daysInMonth);
+
+            // 4. 明细列表
+            renderHistory(monthTx);
+        }
+
+        function renderInsights(monthTx, total, dailyAvg, daysInMonth, passedDays, isCurrent) {
+            const list = document.getElementById('insightsList');
+            if (monthTx.length === 0) {
+                list.innerHTML = `<li class="text-zinc-500">本月暂无消费数据。去记一笔，或点击右上角“示例数据”查看智能分析效果。</li>`;
+                return;
+            }
+
+            const insights = [];
+
+            // 最高消费类别
+            const catMap = {};
+            monthTx.forEach(t => { catMap[t.category] = (catMap[t.category] || 0) + Number(t.amount); });
+            const sortedCats = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+            const [topCat, topVal] = sortedCats[0];
+            const topPct = ((topVal / total) * 100).toFixed(1);
+            insights.push(`最大支出项为 <strong class="text-white">${topCat}</strong>，共花费 <span class="font-mono text-white">${formatMoney(topVal)}</span>，占本月总支出的 <span class="font-mono text-white">${topPct}%</span>。`);
+
+            // 对比上月
+            const prevMonth = getPrevMonthStr(state.currentMonth);
+            const prevTotal = getMonthTx(prevMonth).reduce((s, t) => s + Number(t.amount), 0);
+            if (prevTotal > 0) {
+                const diff = total - prevTotal;
+                const diffPct = Math.abs((diff / prevTotal) * 100).toFixed(1);
+                if (diff > 0) {
+                    insights.push(`较上月支出增加 <span class="font-mono text-white">+${diffPct}%</span>（多花 ${formatMoney(diff)}），建议适当控制非必要开销。`);
+                } else {
+                    insights.push(`较上月支出减少 <span class="font-mono text-white">-${diffPct}%</span>（节省 ${formatMoney(Math.abs(diff))}），消费控制表现优秀。`);
+                }
+            }
+
+            // 单笔最高
+            const maxTx = monthTx.reduce((a, b) => Number(a.amount) >= Number(b.amount) ? a : b);
+            insights.push(`单笔最高消费出现在 <span class="font-mono text-zinc-200">${maxTx.date.slice(5)}</span> 的 <strong class="text-white">${maxTx.category}</strong>（<span class="font-mono text-white">${formatMoney(maxTx.amount)}</span>）${maxTx.note ? `，备注：${escapeHtml(maxTx.note)}` : ''}。`);
+
+            // 剩余日均可用预算
+            if (isCurrent && state.budget > 0) {
+                const remainDays = Math.max(daysInMonth - passedDays + 1, 1);
+                const remainBudget = state.budget - total;
+                if (remainBudget > 0) {
+                    insights.push(`本月还剩 <span class="font-mono text-white">${remainDays}</span> 天，接下来每日平均可用预算为 <span class="font-mono text-white">${formatMoney(remainBudget / remainDays)}</span>。`);
+                } else {
+                    insights.push(`本月已超出设定预算 <span class="font-mono text-white">${formatMoney(Math.abs(remainBudget))}</span>，当前日均消耗 <span class="font-mono text-white">${formatMoney(dailyAvg)}</span>。`);
+                }
+            }
+
+            list.innerHTML = insights.map(text => `
+                <li class="flex items-start gap-2">
+                    <span class="w-1 h-1 rounded-full bg-white mt-2 shrink-0"></span>
+                    <span>${text}</span>
+                </li>
+            `).join('');
+        }
+
+        function renderCharts(monthTx, total, daysInMonth) {
+            const donutEmpty = document.getElementById('donutEmpty');
+            const donutWrapper = document.getElementById('donutWrapper');
+
+            // 1. 环形图 + 排行榜
+            if (monthTx.length === 0) {
+                donutEmpty.classList.remove('hidden');
+                donutWrapper.classList.add('hidden');
+                if (donutChartInstance) { donutChartInstance.destroy(); donutChartInstance = null; }
+            } else {
+                donutEmpty.classList.add('hidden');
+                donutWrapper.classList.remove('hidden');
+
+                const catMap = {};
+                monthTx.forEach(t => { catMap[t.category] = (catMap[t.category] || 0) + Number(t.amount); });
+                const sorted = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+
+                const monoShades = ['#FFFFFF', '#D4D4D8', '#A1A1AA', '#71717A', '#52525B', '#3F3F46', '#27272A', '#18181B'];
+                const labels = sorted.map(([k]) => k);
+                const data = sorted.map(([, v]) => v);
+                const colors = sorted.map((_, i) => monoShades[i % monoShades.length]);
+
+                const ctx1 = document.getElementById('donutChart').getContext('2d');
+                if (donutChartInstance) donutChartInstance.destroy();
+
+                donutChartInstance = new Chart(ctx1, {
+                    type: 'doughnut',
+                    data: {
+                        labels,
+                        datasets: [{
+                            data,
+                            backgroundColor: colors,
+                            borderColor: '#111113',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '72%',
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: '#FFFFFF',
+                                titleColor: '#000000',
+                                bodyColor: '#000000',
+                                padding: 10,
+                                cornerRadius: 8,
+                                callbacks: {
+                                    label: ctx => ` ${ctx.label}: ${formatMoney(ctx.parsed)} (${((ctx.parsed / total) * 100).toFixed(1)}%)`
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // 渲染排行榜
+                document.getElementById('categoryRankList').innerHTML = sorted.map(([name, val], idx) => {
+                    const pct = ((val / total) * 100).toFixed(1);
+                    return `
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full" style="background:${colors[idx]}"></span>
+                                    <span class="text-white font-medium">${name}</span>
+                                    <span class="font-mono text-[11px] text-zinc-500 tabular-nums">${pct}%</span>
+                                </div>
+                                <span class="font-mono font-semibold text-zinc-200 tabular-nums">${formatMoney(val)}</span>
+                            </div>
+                            <div class="w-full h-1 bg-zinc-900 rounded-full overflow-hidden">
+                                <div class="h-full rounded-full" style="width:${pct}%; background:${colors[idx]}"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 2. 每日消费趋势柱状图
+            const daily = Array(daysInMonth).fill(0);
+            monthTx.forEach(t => {
+                const day = parseInt(t.date.split('-')[2], 10);
+                if (day >= 1 && day <= daysInMonth) daily[day - 1] += Number(t.amount);
+            });
+
+            const ctx2 = document.getElementById('trendChart').getContext('2d');
+            if (trendChartInstance) trendChartInstance.destroy();
+
+            trendChartInstance = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: Array.from({ length: daysInMonth }, (_, i) => `${i + 1}`),
+                    datasets: [{
+                        data: daily,
+                        backgroundColor: 'rgba(255, 255, 255, 0.85)',
+                        hoverBackgroundColor: '#FFFFFF',
+                        borderRadius: 3,
+                        maxBarThickness: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#FFFFFF',
+                            titleColor: '#000000',
+                            bodyColor: '#000000',
+                            padding: 8,
+                            cornerRadius: 8,
+                            callbacks: {
+                                title: items => `${state.currentMonth}-${String(items[0].label).padStart(2, '0')}`,
+                                label: ctx => ` ${formatMoney(ctx.parsed.y)}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#71717A', font: { family: 'JetBrains Mono', size: 10 }, maxTicksLimit: 10 }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255,255,255,0.06)' },
+                            border: { display: false },
+                            ticks: { color: '#71717A', font: { family: 'JetBrains Mono', size: 10 }, maxTicksLimit: 4 }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderHistory(monthTx) {
+            // 筛选胶囊
+            const filterBar = document.getElementById('historyFilterBar');
+            const filters = ['all', ...CATEGORIES.map(c => c.id)];
+            filterBar.innerHTML = filters.map(f => {
+                const active = state.historyFilter === f;
+                const label = f === 'all' ? '全部' : f;
+                return `
+                    <button type="button" data-filter="${f}"
+                        class="hist-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap border transition ${active ? 'bg-white text-black border-white' : 'bg-carbon text-zinc-400 border-hairline hover:text-white'}">
+                        ${label}
+                    </button>
+                `;
+            }).join('');
+
+            filterBar.querySelectorAll('.hist-filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.historyFilter = btn.dataset.filter;
+                    renderHistory(getMonthTx());
+                });
+            });
+
+            // 过滤与排序
+            let items = state.historyFilter === 'all' ? monthTx : monthTx.filter(t => t.category === state.historyFilter);
+            items = items.slice().sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+
+            const listEl = document.getElementById('historyList');
+            const emptyEl = document.getElementById('historyEmpty');
+
+            if (items.length === 0) {
+                listEl.classList.add('hidden');
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+
+            listEl.classList.remove('hidden');
+            emptyEl.classList.add('hidden');
+
+            listEl.innerHTML = items.map(t => {
+                const cat = getCat(t.category);
+                return `
+                    <div class="px-4 py-3.5 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-9 h-9 rounded-xl bg-black border border-hairline flex items-center justify-center text-zinc-200 shrink-0 scale-90">
+                                ${cat.svg}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-sm font-semibold text-white">${t.category}</span>
+                                    <span class="text-[11px] font-mono text-zinc-500">${t.date.slice(5)}</span>
+                                </div>
+                                <p class="text-xs text-zinc-500 truncate mt-0.5">${t.note ? escapeHtml(t.note) : '无备注'}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5 shrink-0">
+                            <span class="text-sm font-mono font-bold text-white tabular-nums">-${formatMoney(t.amount)}</span>
+                            <button type="button" data-del="${t.id}" class="p-1.5 text-zinc-600 hover:text-white transition" title="删除">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            listEl.querySelectorAll('[data-del]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.pendingDeleteId = btn.dataset.del;
+                    openModal('deleteModal');
+                });
+            });
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        // ==================== 示例数据 & CSV 导出 ====================
+
+        function loadSampleData() {
+            const [y, m] = state.currentMonth.split('-');
+            const nowId = Date.now();
+            const samples = [
+                { id: `s_${nowId}_1`, category: '饮食', amount: 28.5, date: `${y}-${m}-01`, note: '午餐套餐' },
+                { id: `s_${nowId}_2`, category: '汽油', amount: 80.0, date: `${y}-${m}-02`, note: '加满95号油' },
+                { id: `s_${nowId}_3`, category: '运动', amount: 150.0, date: `${y}-${m}-03`, note: '健身房月卡' },
+                { id: `s_${nowId}_4`, category: '交通卡', amount: 50.0, date: `${y}-${m}-04`, note: 'Touch n Go 充值' },
+                { id: `s_${nowId}_5`, category: '酒类', amount: 120.0, date: `${y}-${m}-05`, note: '周五精酿小酌' },
+                { id: `s_${nowId}_6`, category: '日常用品', amount: 64.9, date: `${y}-${m}-06`, note: '洗发水与纸巾' },
+                { id: `s_${nowId}_7`, category: '理发', amount: 45.0, date: `${y}-${m}-07`, note: '日常修剪' },
+                { id: `s_${nowId}_8`, category: '电话费', amount: 68.0, date: `${y}-${m}-08`, note: '月度流量套餐' },
+                { id: `s_${nowId}_9`, category: '饮食', amount: 42.0, date: `${y}-${m}-08`, note: '晚餐烤肉' }
+            ];
+            state.transactions = [...samples, ...state.transactions];
+            saveData();
+            updateTodaySpend();
+            renderAnalytics();
+            showToast(`已载入 ${formatMonthLabel(state.currentMonth)} 示例数据`);
+        }
+
+        function exportCSV() {
+            const records = getMonthTx();
+            if (records.length === 0) {
+                showToast('当前月份暂无记录可导出');
+                return;
+            }
+            const headers = ['日期', '类别', `金额(${state.currency})`, '备注'];
+            const rows = records
+                .slice()
+                .sort((a, b) => b.date.localeCompare(a.date))
+                .map(t => [t.date, t.category, Number(t.amount).toFixed(2), `"${(t.note || '').replace(/"/g, '""')}"`]);
+
+            const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `MONO简记_${state.currentMonth}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`已导出 ${records.length} 条记录`);
+        }
+
+        // ==================== 导航与弹窗控制 ====================
+
+        function switchMainTab(tab) {
+            state.activeTab = tab;
+            const vRec = document.getElementById('viewRecord');
+            const vAna = document.getElementById('viewAnalytics');
+            const nRec = document.getElementById('navRecord');
+            const nAna = document.getElementById('navAnalytics');
+
+            if (tab === 'record') {
+                vRec.classList.remove('hidden');
+                vAna.classList.add('hidden');
+                nRec.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-white transition';
+                nAna.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-zinc-500 hover:text-zinc-300 transition';
+                updateTodaySpend();
+            } else {
+                vRec.classList.add('hidden');
+                vAna.classList.remove('hidden');
+                nAna.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-white transition';
+                nRec.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-zinc-500 hover:text-zinc-300 transition';
+                renderAnalytics();
+            }
+        }
+
+        function switchSubTab(sub) {
+            state.analyticsSubTab = sub;
+            const ov = document.getElementById('analyticsOverview');
+            const hi = document.getElementById('analyticsHistory');
+            const bOv = document.getElementById('subTabOverview');
+            const bHi = document.getElementById('subTabHistory');
+
+            if (sub === 'overview') {
+                ov.classList.remove('hidden');
+                hi.classList.add('hidden');
+                bOv.className = 'py-2 rounded-lg text-xs font-semibold transition bg-white text-black';
+                bHi.className = 'py-2 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white';
+            } else {
+                ov.classList.add('hidden');
+                hi.classList.remove('hidden');
+                bHi.className = 'py-2 rounded-lg text-xs font-semibold transition bg-white text-black';
+                bOv.className = 'py-2 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white';
+            }
+        }
+
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        // ==================== 事件初始化 ====================
+
+        function initEvents() {
+            // 底部导航
+            document.getElementById('navRecord').addEventListener('click', () => switchMainTab('record'));
+            document.getElementById('navAnalytics').addEventListener('click', () => switchMainTab('analytics'));
+
+            // 分析页子标签
+            document.getElementById('subTabOverview').addEventListener('click', () => switchSubTab('overview'));
+            document.getElementById('subTabHistory').addEventListener('click', () => switchSubTab('history'));
+
+            // 返回重选类别
+            document.getElementById('backToCatBtn').addEventListener('click', goToStepCategory);
+
+            // 自定义数字键盘
+            document.querySelectorAll('[data-key]').forEach(btn => {
+                btn.addEventListener('click', () => handleKeypad(btn.dataset.key));
+            });
+
+            // 确认记账
+            document.getElementById('submitExpenseBtn').addEventListener('click', submitExpense);
+
+            // 物理键盘兼容（方便电脑端预览测试）
+            window.addEventListener('keydown', (e) => {
+                if (state.activeTab !== 'record' || !document.getElementById('stepAmount').classList.contains('step-active')) return;
+                if (document.activeElement.tagName === 'INPUT') return;
+                if (e.key >= '0' && e.key <= '9') handleKeypad(e.key);
+                else if (e.key === '.') handleKeypad('.');
+                else if (e.key === 'Backspace') handleKeypad('back');
+                else if (e.key === 'Enter') submitExpense();
+            });
+
+            // 月份切换
+            document.getElementById('prevMonthBtn').addEventListener('click', () => {
+                state.currentMonth = getPrevMonthStr(state.currentMonth);
+                renderAnalytics();
+            });
+            document.getElementById('nextMonthBtn').addEventListener('click', () => {
+                const [y, m] = state.currentMonth.split('-').map(Number);
+                const d = new Date(y, m, 1);
+                state.currentMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+                renderAnalytics();
+            });
+
+            // 示例数据 & 导出
+            document.getElementById('sampleDataBtn').addEventListener('click', loadSampleData);
+            document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+
+            // 主屏幕指引弹窗
+            document.getElementById('pwaGuideBtn').addEventListener('click', () => openModal('pwaModal'));
+
+            // 预算设置弹窗
+            document.getElementById('editBudgetBtn').addEventListener('click', () => {
+                document.getElementById('budgetInput').value = state.budget;
+                openModal('budgetModal');
+            });
+            document.getElementById('budgetForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const val = parseFloat(document.getElementById('budgetInput').value);
+                if (isNaN(val) || val < 0) return;
+                state.budget = val;
+                saveData();
+                renderAnalytics();
+                closeModal('budgetModal');
+                showToast('月度预算已更新');
+            });
+
+            // 货币切换弹窗
+            document.getElementById('currencyBtn').addEventListener('click', () => {
+                document.querySelectorAll('.curr-opt').forEach(btn => {
+                    const active = btn.dataset.curr === state.currency;
+                    btn.className = active
+                        ? 'curr-opt py-3 rounded-xl border border-white bg-white text-black font-mono text-sm font-bold'
+                        : 'curr-opt py-3 rounded-xl border border-hairline bg-black text-zinc-300 font-mono text-sm font-semibold hover:border-white/40';
+                });
+                openModal('currencyModal');
+            });
+            document.querySelectorAll('.curr-opt').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.currency = btn.dataset.curr;
+                    document.getElementById('currencyBtn').textContent = state.currency;
+                    document.getElementById('amountCurrencyTag').textContent = state.currency;
+                    saveData();
+                    updateTodaySpend();
+                    if (state.activeTab === 'analytics') renderAnalytics();
+                    closeModal('currencyModal');
+                    showToast(`货币已切换为 ${state.currency}`);
+                });
+            });
+
+            // 确认删除
+            document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+                if (!state.pendingDeleteId) return;
+                state.transactions = state.transactions.filter(t => t.id !== state.pendingDeleteId);
+                state.pendingDeleteId = null;
+                saveData();
+                updateTodaySpend();
+                renderAnalytics();
+                closeModal('deleteModal');
+                showToast('记录已删除');
+            });
+
+            // 弹窗关闭
+            document.querySelectorAll('[data-close]').forEach(btn => {
+                btn.addEventListener('click', () => closeModal(btn.dataset.close));
+            });
+            ['pwaModal', 'budgetModal', 'currencyModal', 'deleteModal'].forEach(id => {
+                document.getElementById(id).addEventListener('click', (e) => {
+                    if (e.target.id === id) closeModal(id);
+                });
+            });
+        }
+
+        // 启动
+        window.addEventListener('DOMContentLoaded', () => {
+            generateAppIcon();
+            loadData();
+            document.getElementById('currencyBtn').textContent = state.currency;
+            renderCategoryGrid();
+            updateTodaySpend();
+            initEvents();
+            handleDeepLink();
+        });
+    </script>
+</body>
+</html>
