@@ -195,16 +195,17 @@
                             </div>
                         </div>
 
-                        <!-- 超大高对比度金额显示 -->
+                        <!-- 超大高对比度金额显示（支持四则运算实时预览） -->
                         <div class="bg-carbon border border-hairline rounded-2xl p-5 mb-3">
                             <div class="flex items-center justify-between mb-1">
                                 <span class="text-[11px] font-mono uppercase tracking-widest text-zinc-500">AMOUNT</span>
                                 <span id="amountCurrencyTag" class="text-xs font-mono text-zinc-400">RM</span>
                             </div>
-                            <div class="flex items-baseline justify-end gap-1.5 overflow-hidden">
+                            <div class="flex items-baseline justify-end gap-1.5 overflow-hidden min-h-[44px] sm:min-h-[52px]">
                                 <span id="amountDisplay" class="text-4xl sm:text-5xl font-mono font-bold tracking-tight text-white tabular-nums truncate">0</span>
-                                <span class="w-0.5 h-8 bg-white animate-pulse rounded-full"></span>
+                                <span class="w-0.5 h-8 bg-white animate-pulse rounded-full shrink-0"></span>
                             </div>
+                            <div id="calcPreview" class="hidden mt-1.5 text-right text-xs font-mono text-zinc-400 tabular-nums truncate"></div>
                         </div>
 
                         <!-- 紧凑备注 + 日期选择 -->
@@ -216,34 +217,41 @@
                         </div>
                     </div>
 
-                    <!-- 自定义触感数字键盘 -->
-                    <div class="space-y-2.5">
-                        <div class="grid grid-cols-3 gap-2">
+                    <!-- 自定义触感数字键盘（含加减乘除计算器） -->
+                    <div class="space-y-2">
+                        <div class="grid grid-cols-4 gap-2">
                             <button type="button" data-key="1" class="key-btn h-13 py-3.5 rounded-xl bg-carbon border border-hairline text-xl font-mono font-medium text-white">1</button>
                             <button type="button" data-key="2" class="key-btn h-13 py-3.5 rounded-xl bg-carbon border border-hairline text-xl font-mono font-medium text-white">2</button>
                             <button type="button" data-key="3" class="key-btn h-13 py-3.5 rounded-xl bg-carbon border border-hairline text-xl font-mono font-medium text-white">3</button>
+                            <button type="button" data-key="/" class="key-btn h-13 py-3.5 rounded-xl bg-surface border border-hairline text-xl font-mono font-semibold text-zinc-200 hover:text-white" title="除">÷</button>
 
                             <button type="button" data-key="4" class="key-btn h-13 py-3.5 rounded-xl bg-carbon border border-hairline text-xl font-mono font-medium text-white">4</button>
                             <button type="button" data-key="5" class="key-btn h-13 py-3.5 rounded-xl bg-carbon border border-hairline text-xl font-mono font-medium text-white">5</button>
                             <button type="button" data-key="6" class="key-btn h-13 py-3.5 rounded-xl bg-carbon border border-hairline text-xl font-mono font-medium text-white">6</button>
+                            <button type="button" data-key="*" class="key-btn h-13 py-3.5 rounded-xl bg-surface border border-hairline text-xl font-mono font-semibold text-zinc-200 hover:text-white" title="乘">×</button>
 
                             <button type="button" data-key="7" class="key-btn h-13 py-3.5 rounded-xl bg-carbon border border-hairline text-xl font-mono font-medium text-white">7</button>
                             <button type="button" data-key="8" class="key-btn h-13 py-3.5 rounded-xl bg-carbon border border-hairline text-xl font-mono font-medium text-white">8</button>
                             <button type="button" data-key="9" class="key-btn h-13 py-3.5 rounded-xl bg-carbon border border-hairline text-xl font-mono font-medium text-white">9</button>
+                            <button type="button" data-key="-" class="key-btn h-13 py-3.5 rounded-xl bg-surface border border-hairline text-xl font-mono font-semibold text-zinc-200 hover:text-white" title="减">−</button>
 
                             <button type="button" data-key="." class="key-btn h-13 py-3.5 rounded-xl bg-carbon border border-hairline text-xl font-mono font-medium text-zinc-300">.</button>
                             <button type="button" data-key="0" class="key-btn h-13 py-3.5 rounded-xl bg-carbon border border-hairline text-xl font-mono font-medium text-white">0</button>
                             <button type="button" data-key="back" class="key-btn h-13 py-3.5 rounded-xl bg-carbon border border-hairline text-zinc-300 flex items-center justify-center" title="退格">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9.75L14.25 12m0 0l2.25 2.25M14.25 12l2.25-2.25M14.25 12L12 14.25m-2.58 4.92l-6.375-6.375a1.125 1.125 0 010-1.59L9.42 4.83c.211-.211.498-.33.796-.33H19.5a2.25 2.25 0 012.25 2.25v10.5a2.25 2.25 0 01-2.25 2.25h-9.284c-.298 0-.585-.119-.796-.33z"/></svg>
                             </button>
+                            <button type="button" data-key="+" class="key-btn h-13 py-3.5 rounded-xl bg-surface border border-hairline text-xl font-mono font-semibold text-zinc-200 hover:text-white" title="加">+</button>
                         </div>
 
-                        <!-- 底部操作行：清空 + 确认记账 -->
+                        <!-- 底部操作行：清空 + 等号计算 + 确认记账 -->
                         <div class="grid grid-cols-4 gap-2">
                             <button type="button" data-key="clear" class="key-btn col-span-1 h-13 py-3.5 rounded-xl bg-carbon border border-hairline text-xs font-mono font-semibold text-zinc-400 hover:text-white">
                                 CLR
                             </button>
-                            <button type="button" id="submitExpenseBtn" class="col-span-3 h-13 py-3.5 rounded-xl bg-white text-black text-sm font-bold tracking-wide active:scale-[0.98] transition flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,255,255,0.15)]">
+                            <button type="button" id="equalsKeyBtn" data-key="=" class="key-btn col-span-1 h-13 py-3.5 rounded-xl bg-surface border border-hairline text-xl font-mono font-semibold text-zinc-200 hover:text-white" title="计算结果">
+                                =
+                            </button>
+                            <button type="button" id="submitExpenseBtn" class="col-span-2 h-13 py-3.5 rounded-xl bg-white text-black text-sm font-bold tracking-wide active:scale-[0.98] transition flex items-center justify-center gap-1.5 shadow-[0_0_20px_rgba(255,255,255,0.15)]">
                                 <span>确认记账</span>
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
                             </button>
@@ -790,23 +798,170 @@
             step1.classList.add('step-active');
         }
 
+        const CALC_OPS = ['+', '-', '*', '/'];
+
+        function hasCalcOperator(expr) {
+            for (let i = 1; i < expr.length; i++) {
+                if (CALC_OPS.includes(expr[i])) return true;
+            }
+            return false;
+        }
+
+        function getCurrentSegment(expr) {
+            let lastOpIdx = -1;
+            for (let i = 1; i < expr.length; i++) {
+                if (CALC_OPS.includes(expr[i])) lastOpIdx = i;
+            }
+            if (lastOpIdx === -1) {
+                return { prefix: '', operator: '', operand: expr };
+            }
+            return {
+                prefix: expr.slice(0, lastOpIdx + 1),
+                operator: expr[lastOpIdx],
+                operand: expr.slice(lastOpIdx + 1)
+            };
+        }
+
+        function evaluateAmountExpr(expr) {
+            let cleaned = String(expr || '').trim();
+            while (cleaned.length > 0 && (CALC_OPS.includes(cleaned.slice(-1)) || cleaned.endsWith('.'))) {
+                cleaned = cleaned.slice(0, -1);
+            }
+            if (!cleaned) return { ok: false, error: 'INVALID' };
+
+            const numbers = [];
+            const ops = [];
+            let i = 0;
+
+            while (i < cleaned.length) {
+                let numStr = '';
+                if (i === 0 && cleaned[i] === '-') {
+                    numStr += '-';
+                    i++;
+                }
+                while (i < cleaned.length && ((cleaned[i] >= '0' && cleaned[i] <= '9') || cleaned[i] === '.')) {
+                    numStr += cleaned[i];
+                    i++;
+                }
+                const num = parseFloat(numStr);
+                if (!Number.isFinite(num)) return { ok: false, error: 'INVALID' };
+                numbers.push(num);
+
+                if (i < cleaned.length) {
+                    const op = cleaned[i];
+                    if (!CALC_OPS.includes(op)) return { ok: false, error: 'INVALID' };
+                    ops.push(op);
+                    i++;
+                }
+            }
+
+            if (numbers.length === 0) return { ok: false, error: 'INVALID' };
+
+            // 第一轮：优先计算乘除（× / ÷）
+            const reducedNums = [numbers[0]];
+            const reducedOps = [];
+            for (let j = 0; j < ops.length; j++) {
+                const op = ops[j];
+                const nextNum = numbers[j + 1];
+                if (op === '*' || op === '/') {
+                    const prev = reducedNums[reducedNums.length - 1];
+                    if (op === '/' && nextNum === 0) {
+                        return { ok: false, error: 'DIV_ZERO' };
+                    }
+                    reducedNums[reducedNums.length - 1] = op === '*' ? prev * nextNum : prev / nextNum;
+                } else {
+                    reducedOps.push(op);
+                    reducedNums.push(nextNum);
+                }
+            }
+
+            // 第二轮：计算加减（+ / −）
+            let result = reducedNums[0];
+            for (let j = 0; j < reducedOps.length; j++) {
+                result = reducedOps[j] === '+' ? result + reducedNums[j + 1] : result - reducedNums[j + 1];
+            }
+
+            if (!Number.isFinite(result)) return { ok: false, error: 'INVALID' };
+            const rounded = Math.round((result + Number.EPSILON) * 100) / 100;
+            return { ok: true, value: Object.is(rounded, -0) ? 0 : rounded };
+        }
+
+        function formatCalcNumber(num) {
+            const rounded = Math.round((num + Number.EPSILON) * 100) / 100;
+            const clean = Object.is(rounded, -0) ? 0 : rounded;
+            return Number.isInteger(clean) ? String(clean) : String(parseFloat(clean.toFixed(2)));
+        }
+
+        function formatExprForDisplay(expr) {
+            if (!expr) return '0';
+            let out = '';
+            for (let i = 0; i < expr.length; i++) {
+                const ch = expr[i];
+                if (i === 0 && ch === '-') {
+                    out += '−';
+                } else if (ch === '+') {
+                    out += ' + ';
+                } else if (ch === '-') {
+                    out += ' − ';
+                } else if (ch === '*') {
+                    out += ' × ';
+                } else if (ch === '/') {
+                    out += ' ÷ ';
+                } else {
+                    out += ch;
+                }
+            }
+            return out;
+        }
+
         function handleKeypad(key) {
             if (key === 'clear') {
                 state.amountStr = '0';
             } else if (key === 'back') {
-                state.amountStr = state.amountStr.length > 1 ? state.amountStr.slice(0, -1) : '0';
+                const next = state.amountStr.length > 1 ? state.amountStr.slice(0, -1) : '0';
+                state.amountStr = (next === '' || next === '-') ? '0' : next;
+            } else if (key === '=') {
+                if (hasCalcOperator(state.amountStr)) {
+                    const res = evaluateAmountExpr(state.amountStr);
+                    if (!res.ok) {
+                        showToast(res.error === 'DIV_ZERO' ? '不能除以 0' : '算式格式无效');
+                        return;
+                    }
+                    state.amountStr = formatCalcNumber(res.value);
+                }
+            } else if (CALC_OPS.includes(key)) {
+                if (state.amountStr === '0' || state.amountStr === '-') return;
+                const lastChar = state.amountStr.slice(-1);
+                if (CALC_OPS.includes(lastChar)) {
+                    // 连续点击运算符时自动替换为新运算符
+                    state.amountStr = state.amountStr.slice(0, -1) + key;
+                } else if (lastChar === '.') {
+                    state.amountStr = state.amountStr.slice(0, -1) + key;
+                } else {
+                    if (state.amountStr.length >= 28) return;
+                    state.amountStr += key;
+                }
             } else if (key === '.') {
-                if (!state.amountStr.includes('.')) {
+                const seg = getCurrentSegment(state.amountStr);
+                if (seg.operand === '') {
+                    if (state.amountStr.length >= 27) return;
+                    state.amountStr += '0.';
+                } else if (!seg.operand.includes('.')) {
+                    if (state.amountStr.length >= 28) return;
                     state.amountStr += '.';
                 }
             } else {
                 // 数字 0-9
-                if (state.amountStr === '0') {
-                    state.amountStr = key;
+                const seg = getCurrentSegment(state.amountStr);
+                if (seg.operand === '0') {
+                    state.amountStr = seg.prefix + key;
                 } else {
-                    const parts = state.amountStr.split('.');
-                    if (parts[1] && parts[1].length >= 2) return; // 最多两位小数
-                    if (parts[0].length >= 7 && !state.amountStr.includes('.')) return; // 防止溢出
+                    if (state.amountStr.length >= 28) return;
+                    const unsigned = seg.operand.startsWith('-') ? seg.operand.slice(1) : seg.operand;
+                    const parts = unsigned.split('.');
+                    const maxDecimals = (seg.operator === '*' || seg.operator === '/') ? 4 : 2;
+                    if (parts[1] !== undefined && parts[1].length >= maxDecimals) return;
+                    if (parts[0].length >= 7 && !unsigned.includes('.')) return; // 防止溢出
                     state.amountStr += key;
                 }
             }
@@ -814,11 +969,56 @@
         }
 
         function updateAmountDisplay() {
-            document.getElementById('amountDisplay').textContent = state.amountStr;
+            const displayEl = document.getElementById('amountDisplay');
+            const previewEl = document.getElementById('calcPreview');
+            const eqBtn = document.getElementById('equalsKeyBtn');
+
+            const formatted = formatExprForDisplay(state.amountStr);
+            displayEl.textContent = formatted;
+
+            // 表达式较长时自动缩小字号，保持完整可读
+            displayEl.classList.remove('text-4xl', 'sm:text-5xl', 'text-3xl', 'sm:text-4xl', 'text-2xl', 'sm:text-3xl');
+            if (formatted.length > 15) {
+                displayEl.classList.add('text-2xl', 'sm:text-3xl');
+            } else if (formatted.length > 10) {
+                displayEl.classList.add('text-3xl', 'sm:text-4xl');
+            } else {
+                displayEl.classList.add('text-4xl', 'sm:text-5xl');
+            }
+
+            if (hasCalcOperator(state.amountStr)) {
+                const res = evaluateAmountExpr(state.amountStr);
+                previewEl.classList.remove('hidden', 'text-red-400', 'text-zinc-400');
+                if (!res.ok && res.error === 'DIV_ZERO') {
+                    previewEl.textContent = '不能除以 0';
+                    previewEl.classList.add('text-red-400');
+                } else if (res.ok) {
+                    previewEl.textContent = `= ${formatCalcNumber(res.value)}`;
+                    previewEl.classList.add('text-zinc-400');
+                } else {
+                    previewEl.classList.add('hidden');
+                }
+                if (eqBtn) {
+                    eqBtn.classList.add('border-white/40', 'text-white');
+                    eqBtn.classList.remove('border-hairline', 'text-zinc-200');
+                }
+            } else {
+                previewEl.classList.add('hidden');
+                previewEl.textContent = '';
+                if (eqBtn) {
+                    eqBtn.classList.remove('border-white/40', 'text-white');
+                    eqBtn.classList.add('border-hairline', 'text-zinc-200');
+                }
+            }
         }
 
         function submitExpense() {
-            const amount = parseFloat(state.amountStr);
+            const res = evaluateAmountExpr(state.amountStr);
+            if (!res.ok) {
+                showToast(res.error === 'DIV_ZERO' ? '不能除以 0' : '请输入有效金额');
+                return;
+            }
+            const amount = res.value;
             if (!amount || amount <= 0) {
                 showToast('请输入有效金额');
                 return;
@@ -1279,6 +1479,12 @@
                 if (document.activeElement.tagName === 'INPUT') return;
                 if (e.key >= '0' && e.key <= '9') handleKeypad(e.key);
                 else if (e.key === '.') handleKeypad('.');
+                else if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/') {
+                    e.preventDefault();
+                    handleKeypad(e.key);
+                } else if (e.key === 'x' || e.key === 'X') handleKeypad('*');
+                else if (e.key === '=') handleKeypad('=');
+                else if (e.key === 'Escape') handleKeypad('clear');
                 else if (e.key === 'Backspace') handleKeypad('back');
                 else if (e.key === 'Enter') submitExpense();
             });
