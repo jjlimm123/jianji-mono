@@ -238,17 +238,8 @@ async function createWidget() {
 
     left.addSpacer(3);
 
-    const curRow = left.addStack();
-    curRow.layoutHorizontally();
-    curRow.bottomAlignContent();
-    const curTxt = curRow.addText(summary.currency);
-    curTxt.font = Font.semiboldMonospacedSystemFont(13);
-    curTxt.textColor = new Color('#A1A1AA');
-    curRow.addSpacer(4);
-    const amtTxt = curRow.addText(
-      summary.todayTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-    );
-    amtTxt.font = Font.boldMonospacedSystemFont(26);
+    const amtTxt = left.addText(formatMoney(summary.currency, summary.todayTotal));
+    amtTxt.font = Font.boldMonospacedSystemFont(24);
     amtTxt.textColor = new Color('#FFFFFF');
     amtTxt.minimumScaleFactor = 0.55;
     amtTxt.lineLimit = 1;
@@ -333,17 +324,8 @@ async function createWidget() {
 
   w.addSpacer(3);
 
-  const amountRow = w.addStack();
-  amountRow.layoutHorizontally();
-  amountRow.bottomAlignContent();
-  const currEl = amountRow.addText(summary.currency);
-  currEl.font = Font.semiboldMonospacedSystemFont(12);
-  currEl.textColor = new Color('#A1A1AA');
-  amountRow.addSpacer(3);
-  const numEl = amountRow.addText(
-    summary.todayTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-  );
-  numEl.font = Font.boldMonospacedSystemFont(24);
+  const numEl = w.addText(formatMoney(summary.currency, summary.todayTotal));
+  numEl.font = Font.boldMonospacedSystemFont(22);
   numEl.textColor = new Color('#FFFFFF');
   numEl.minimumScaleFactor = 0.55;
   numEl.lineLimit = 1;
