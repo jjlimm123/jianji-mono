@@ -614,8 +614,8 @@
         const ACTIVE_USER_KEY = 'mono_active_user_v2';
         const USER_LEDGER_PREFIX = 'mono_ledger_v2_';
         const FIREBASE_DB_URL = 'https://mono-b7490-default-rtdb.asia-southeast1.firebasedatabase.app';
-        // 如需同步到 Google Sheet，把 Apps Script 部署后的 Web 应用链接填在这里即可自动推送
-        const GOOGLE_SHEET_WEBHOOK_URL = '';
+        // 自动同步所有白名单用户数据到 Google Sheet 数据库
+        const GOOGLE_SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbygDWH03n3-jtae81wO52INVdMH4NGCUgfr08VgUtcxYRY3j-Z7ocklazjy5qS8D-wIug/exec';
 
         // 严格按照用户指定的 8 个日常消费类别 + 极简线性 SVG 图标
         const CATEGORIES = [
@@ -1286,6 +1286,8 @@
 
                 if (changedRemote || forcePush) {
                     await writeCloudLedger(activeUser, merged);
+                } else if (!silent) {
+                    notifyGoogleSheet(activeUser);
                 }
 
                 authSession.lastSyncedAt = Date.now();
