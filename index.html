@@ -614,6 +614,8 @@
         const ACTIVE_USER_KEY = 'mono_active_user_v2';
         const USER_LEDGER_PREFIX = 'mono_ledger_v2_';
         const FIREBASE_DB_URL = 'https://mono-b7490-default-rtdb.asia-southeast1.firebasedatabase.app';
+        // 如需同步到 Google Sheet，把 Apps Script 部署后的 Web 应用链接填在这里即可自动推送
+        const GOOGLE_SHEET_WEBHOOK_URL = '';
 
         // 严格按照用户指定的 8 个日常消费类别 + 极简线性 SVG 图标
         const CATEGORIES = [
@@ -703,7 +705,9 @@
             errorMsg: '',
             inFlight: false,
             needsResync: false,
-            debounceTimer: null
+            debounceTimer: null,
+            eventSource: null,
+            pollTimer: null
         };
 
         let donutChartInstance = null;
@@ -1141,10 +1145,95 @@
         }
 
         async function writeCloudLedger(username, payload) {
+            const bodyStr = JSON.stringify(payload);
             await firebaseFetch(`/ledgers/${encodeURIComponent(username)}.json`, {
                 method: 'PUT',
-                body: JSON.stringify(payload)
+                body: bodyStr,
+                keepalive: bodyStr.length < 60000
             });
+            notifyGoogleSheet(username);
+        }
+
+        function notifyGoogleSheet(username) {
+            if (!GOOGLE_SHEET_WEBHOOK_URL || !username) return;
+            try {
+                fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    keepalive: true,
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ username })
+                }).catch(() => {});
+            } catch (_) {}
+        }
+
+        function applyMergedLedgerToLocal(merged) {
+            state.transactions = merged.transactions;
+            state.budget = merged.budget;
+            state.currency = merged.currency;
+            state.deletedIds = merged.deletedIds;
+            state.updatedAt = merged.updatedAt;
+            state.settingsUpdatedAt = merged.settingsUpdatedAt;
+            saveData({ skipCloud: true });
+            refreshAllViewsAfterSync();
+        }
+
+        function stopRealtimeStream() {
+            if (syncRuntime.eventSource) {
+                try { syncRuntime.eventSource.close(); } catch (_) {}
+                syncRuntime.eventSource = null;
+            }
+            if (syncRuntime.pollTimer) {
+                clearInterval(syncRuntime.pollTimer);
+                syncRuntime.pollTimer = null;
+            }
+        }
+
+        function startRealtimeStream(username) {
+            stopRealtimeStream();
+            if (!username) return;
+
+            // 1. Firebase Realtime Database SSE 实时推送：另一台设备一记账，这里 <1 秒自动刷新
+            if (typeof EventSource !== 'undefined') {
+                try {
+                    const es = new EventSource(`${FIREBASE_DB_URL}/ledgers/${encodeURIComponent(username)}.json`);
+                    const handleIncoming = (e) => {
+                        if (authSession.username !== username || syncRuntime.inFlight) return;
+                        try {
+                            const msg = JSON.parse(e.data || '{}');
+                            if (msg.path === '/') {
+                                const { merged, changedLocal } = mergeSyncPayloads(buildSyncPayload(), msg.data);
+                                if (changedLocal) {
+                                    applyMergedLedgerToLocal(merged);
+                                }
+                                authSession.lastSyncedAt = Date.now();
+                                saveActiveSession();
+                                syncRuntime.status = 'synced';
+                                syncRuntime.errorMsg = '';
+                                updateSyncUI();
+                            } else {
+                                syncWithCloud({ silent: true });
+                            }
+                        } catch (_) {}
+                    };
+                    es.addEventListener('put', handleIncoming);
+                    es.addEventListener('patch', handleIncoming);
+                    es.addEventListener('auth_revoked', () => {
+                        if (authSession.username !== username) return;
+                        syncRuntime.status = 'error';
+                        syncRuntime.errorMsg = '该用户名已被移出白名单';
+                        updateSyncUI();
+                    });
+                    syncRuntime.eventSource = es;
+                } catch (_) {}
+            }
+
+            // 2. 保底静默自动同步（每 15 秒仅在页面可见时检查一次，兼容 iOS 休眠恢复）
+            syncRuntime.pollTimer = setInterval(() => {
+                if (document.visibilityState === 'visible' && navigator.onLine && authSession.username === username && !syncRuntime.inFlight) {
+                    syncWithCloud({ silent: true });
+                }
+            }, 15000);
         }
 
         function refreshAllViewsAfterSync() {
@@ -1164,7 +1253,7 @@
             clearTimeout(syncRuntime.debounceTimer);
             syncRuntime.debounceTimer = setTimeout(() => {
                 syncWithCloud({ silent: true });
-            }, 800);
+            }, 250);
         }
 
         async function syncWithCloud(options = {}) {
@@ -1192,14 +1281,7 @@
                 const { merged, changedLocal, changedRemote } = mergeSyncPayloads(localPayload, remotePayload);
 
                 if (changedLocal) {
-                    state.transactions = merged.transactions;
-                    state.budget = merged.budget;
-                    state.currency = merged.currency;
-                    state.deletedIds = merged.deletedIds;
-                    state.updatedAt = merged.updatedAt;
-                    state.settingsUpdatedAt = merged.settingsUpdatedAt;
-                    saveData({ skipCloud: true });
-                    refreshAllViewsAfterSync();
+                    applyMergedLedgerToLocal(merged);
                 }
 
                 if (changedRemote || forcePush) {
@@ -1232,7 +1314,7 @@
                 syncRuntime.inFlight = false;
                 if (syncRuntime.needsResync && authSession.username === activeUser) {
                     syncRuntime.needsResync = false;
-                    setTimeout(() => syncWithCloud({ silent: true }), 400);
+                    setTimeout(() => syncWithCloud({ silent: true }), 300);
                 }
             }
         }
@@ -1331,6 +1413,7 @@
                 btn.textContent = '进入账本';
 
                 await syncWithCloud({ silent: true });
+                startRealtimeStream(username);
                 if (!silent) {
                     const label = check.displayName ? `@${username} (${check.displayName})` : `@${username}`;
                     showToast(`欢迎回来，${label}`);
@@ -1348,6 +1431,7 @@
 
         function logoutUser() {
             clearTimeout(syncRuntime.debounceTimer);
+            stopRealtimeStream();
             closeModal('syncModal');
             authSession = { username: '', displayName: '', lastSyncedAt: 0 };
             syncRuntime.status = 'idle';
@@ -2387,16 +2471,22 @@
                 });
             });
 
-            // 联网恢复 & 切回前台时自动拉取云端最新账单
-            window.addEventListener('online', () => {
-                if (authSession.username) syncWithCloud({ silent: true });
-            });
+            // 联网恢复 & 切回前台时立即自动同步并重连实时推送
+            const triggerAutoRefresh = () => {
+                if (!authSession.username) return;
+                const elapsed = Date.now() - (authSession.lastSyncedAt || 0);
+                if (elapsed > 3000 || syncRuntime.status === 'pending') {
+                    syncWithCloud({ silent: true });
+                }
+                if (!syncRuntime.eventSource || syncRuntime.eventSource.readyState === 2) {
+                    startRealtimeStream(authSession.username);
+                }
+            };
+            window.addEventListener('online', triggerAutoRefresh);
+            window.addEventListener('focus', triggerAutoRefresh);
             document.addEventListener('visibilitychange', () => {
-                if (document.visibilityState === 'visible' && authSession.username) {
-                    const elapsed = Date.now() - (authSession.lastSyncedAt || 0);
-                    if (elapsed > 30000 || syncRuntime.status === 'pending') {
-                        syncWithCloud({ silent: true });
-                    }
+                if (document.visibilityState === 'visible') {
+                    triggerAutoRefresh();
                 }
             });
         }
@@ -2423,7 +2513,9 @@
                 refreshAllViewsAfterSync();
                 updateSyncUI();
                 handleDeepLink();
-                syncWithCloud({ silent: true });
+                syncWithCloud({ silent: true }).then(() => {
+                    if (authSession.username) startRealtimeStream(authSession.username);
+                });
             } else {
                 refreshAllViewsAfterSync();
                 updateSyncUI();
