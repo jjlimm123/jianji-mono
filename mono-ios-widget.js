@@ -136,7 +136,7 @@ function computeSummary(data) {
     budget,
     todayTotal,
     todayCount: todayList.length,
-    todayList: todayList.slice(0, 3),
+    todayList: todayList.slice(0, 5),
     monthTotal,
     ratio: budget > 0 ? monthTotal / budget : 0
   };
@@ -268,7 +268,7 @@ async function createWidget() {
 
     root.addSpacer(12);
 
-    // 右侧：今日最近明细 + 快捷记账入口
+    // 右侧：今日最近明细
     const right = root.addStack();
     right.layoutVertically();
 
@@ -282,7 +282,6 @@ async function createWidget() {
       const empty = right.addText('今天还没有消费');
       empty.font = Font.systemFont(11);
       empty.textColor = new Color('#71717A');
-      right.addSpacer(8);
     } else {
       for (const item of summary.todayList) {
         const row = right.addStack();
@@ -302,24 +301,6 @@ async function createWidget() {
     }
 
     right.addSpacer();
-
-    const quickRow = right.addStack();
-    quickRow.layoutHorizontally();
-    quickRow.spacing = 6;
-
-    const addPill = (label, cat) => {
-      const pill = quickRow.addStack();
-      pill.backgroundColor = new Color('#18181B');
-      pill.cornerRadius = 7;
-      pill.setPadding(4, 8, 4, 8);
-      pill.url = cat ? `${APP_URL}?cat=${encodeURIComponent(cat)}` : APP_URL;
-      const t = pill.addText(label);
-      t.font = Font.mediumSystemFont(10);
-      t.textColor = new Color('#E4E4E7');
-      t.lineLimit = 1;
-    };
-    addPill('+ 饮食', '饮食');
-    addPill('+ 记账', '');
 
     return w;
   }
