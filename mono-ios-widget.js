@@ -1,18 +1,17 @@
 // ============================================================
 // MONO // 简记 · iOS 桌面小组件 (Scriptable)
 // 支持：小号(2×2)、中号(4×2)、锁屏(矩形) 小组件
-// 数据来源：你的 GitHub 私有 Gist (mono_expenses_data.json)
+// 数据来源：Firebase 云端账本（免 Token，仅需白名单用户名）
 // ============================================================
 
-const GITHUB_TOKEN = 'YOUR_GITHUB_TOKEN'; // 替换为你的 GitHub Token (仅需 gist 权限)
-const GIST_ID = '';                       // 留空即可，脚本会自动查找你的私有账单 Gist
+const USERNAME = 'YOUR_USERNAME'; // 替换为你的用户名（全小写，如 jjlimm）
+const FIREBASE_DB_URL = 'https://mono-b7490-default-rtdb.asia-southeast1.firebasedatabase.app';
 const APP_URL = 'https://jjlimm123.github.io/jianji-mono/';
 const ICON_URL = 'https://jjlimm123.github.io/jianji-mono/icon-192.png';
-const GIST_FILENAME = 'mono_expenses_data.json';
 
 const fm = FileManager.local();
-const CACHE_PATH = fm.joinPath(fm.documentsDirectory(), 'mono_widget_cache_v1.json');
-const GIST_ID_PATH = fm.joinPath(fm.documentsDirectory(), 'mono_widget_gist_id_v1.txt');
+const SAFE_USER = String(USERNAME || 'default').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+const CACHE_PATH = fm.joinPath(fm.documentsDirectory(), `mono_widget_cache_${SAFE_USER}.json`);
 const ICON_PATH = fm.joinPath(fm.documentsDirectory(), 'mono_widget_icon_v1.png');
 
 function pad2(n) {
@@ -37,77 +36,27 @@ function formatMoney(currency, val) {
   })}`;
 }
 
-async function fetchJson(url, token) {
-  const req = new Request(url);
-  req.timeoutInterval = 10;
-  req.headers = {
-    'Authorization': `Bearer ${token}`,
-    'Accept': 'application/vnd.github+json'
-  };
-  const data = await req.loadJSON();
-  const status = req.response ? req.response.statusCode : 200;
-  if (status >= 400) {
-    throw new Error(`HTTP ${status}`);
-  }
-  return data;
-}
-
-async function resolveGistId(token) {
-  if (GIST_ID && GIST_ID.trim()) return GIST_ID.trim();
-  if (fm.fileExists(GIST_ID_PATH)) {
-    const cachedId = fm.readString(GIST_ID_PATH).trim();
-    if (cachedId) return cachedId;
-  }
-  const gists = await fetchJson('https://api.github.com/gists?per_page=100', token);
-  if (Array.isArray(gists)) {
-    const found = gists.find(g => g.files && g.files[GIST_FILENAME] && !g.public)
-      || gists.find(g => g.files && g.files[GIST_FILENAME]);
-    if (found && found.id) {
-      fm.writeString(GIST_ID_PATH, found.id);
-      return found.id;
-    }
-  }
-  return '';
-}
-
 async function loadExpenseData() {
-  const token = (GITHUB_TOKEN || '').trim();
-  if (!token || token === 'YOUR_GITHUB_TOKEN') {
-    return { data: null, error: '请先填入 GitHub Token', offline: false };
+  const user = String(USERNAME || '').trim().toLowerCase();
+  if (!user || user === 'your_username') {
+    return { data: null, error: '请先填入你的用户名', offline: false };
   }
 
+  const url = `${FIREBASE_DB_URL}/ledgers/${encodeURIComponent(user)}.json`;
   try {
-    let gistId = await resolveGistId(token);
-    if (!gistId) {
-      return { data: null, error: '未找到云端账单，请先在网页端同步', offline: false };
+    const req = new Request(url);
+    req.timeoutInterval = 10;
+    const resp = await req.loadJSON();
+    const status = req.response ? req.response.statusCode : 200;
+    if (status === 401 || status === 403) {
+      return { data: null, error: `用户 @${user} 未在白名单`, offline: false };
     }
-
-    let gist;
-    try {
-      gist = await fetchJson(`https://api.github.com/gists/${gistId}`, token);
-    } catch (e) {
-      if (String(e.message).includes('404') && fm.fileExists(GIST_ID_PATH)) {
-        fm.remove(GIST_ID_PATH);
-        gistId = await resolveGistId(token);
-        if (!gistId) throw e;
-        gist = await fetchJson(`https://api.github.com/gists/${gistId}`, token);
-      } else {
-        throw e;
-      }
+    if (status >= 400) {
+      throw new Error(`HTTP ${status}`);
     }
-
-    const fileObj = gist.files && gist.files[GIST_FILENAME];
-    if (!fileObj) throw new Error('Gist 中无账单文件');
-
-    let rawText = fileObj.content || '';
-    if (fileObj.truncated && fileObj.raw_url) {
-      const rawReq = new Request(fileObj.raw_url);
-      rawReq.timeoutInterval = 10;
-      rawText = await rawReq.loadString();
-    }
-    const parsed = JSON.parse(rawText);
-    fm.writeString(CACHE_PATH, JSON.stringify(parsed));
-    return { data: parsed, error: null, offline: false };
+    const normalized = resp || { currency: 'RM', budget: 3000, transactions: [], deletedIds: {} };
+    fm.writeString(CACHE_PATH, JSON.stringify(normalized));
+    return { data: normalized, error: null, offline: false };
   } catch (err) {
     if (fm.fileExists(CACHE_PATH)) {
       try {
@@ -142,14 +91,12 @@ function drawProgressBar(width, height, ratio) {
   ctx.respectScreenScale = true;
 
   const r = height / 2;
-  // 背景轨道
   const bgPath = new Path();
   bgPath.addRoundedRect(new Rect(0, 0, width, height), r, r);
   ctx.addPath(bgPath);
   ctx.setFillColor(new Color('#27272A'));
   ctx.fillPath();
 
-  // 前景进度
   const clamped = Math.max(0, Math.min(1, ratio));
   const fillW = Math.max(clamped > 0 ? height : 0, Math.round(width * clamped));
   if (fillW > 0) {
@@ -167,11 +114,16 @@ function computeSummary(data) {
   const month = getTodayMonth();
   const currency = (data && data.currency) || 'RM';
   const budget = typeof (data && data.budget) === 'number' ? data.budget : 3000;
-  const deleted = (data && data.deletedIds) || {};
-  const list = Array.isArray(data && data.transactions)
-    ? data.transactions.filter(t => t && t.id && !deleted[t.id] && !/^s_\d+_\d+$/.test(t.id))
-    : [];
+  const deleted = (data && data.deletedIds && typeof data.deletedIds === 'object') ? data.deletedIds : {};
 
+  let rawList = [];
+  if (data && Array.isArray(data.transactions)) {
+    rawList = data.transactions;
+  } else if (data && data.transactions && typeof data.transactions === 'object') {
+    rawList = Object.values(data.transactions);
+  }
+
+  const list = rawList.filter(t => t && t.id && !deleted[t.id] && !/^s_\d+_\d+$/.test(t.id));
   const todayList = list.filter(t => t.date === today);
   const monthList = list.filter(t => typeof t.date === 'string' && t.date.startsWith(month));
 
@@ -351,7 +303,6 @@ async function createWidget() {
 
     right.addSpacer();
 
-    // 底部快捷记一笔胶囊（点击直达饮食/通用记账）
     const quickRow = right.addStack();
     quickRow.layoutHorizontally();
     quickRow.spacing = 6;

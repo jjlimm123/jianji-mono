@@ -130,34 +130,32 @@
     <div class="w-full max-w-md min-h-screen flex flex-col bg-black relative md:border-x md:border-hairline overflow-x-hidden">
 
         <!-- ================= 顶部极简栏 ================= -->
-        <header class="pt-safe px-5 pb-3 flex items-center justify-between border-b border-hairline bg-black/90 backdrop-blur-md sticky top-0 z-30">
-            <div class="flex items-center gap-2.5">
+        <header class="pt-safe px-4 pb-3 flex items-center justify-between gap-2 border-b border-hairline bg-black/90 backdrop-blur-md sticky top-0 z-30">
+            <div class="flex items-center gap-2 min-w-0 shrink-0">
                 <!-- 方案 B：左细右粗极简波浪 M 图标 -->
                 <div class="w-7 h-7 rounded-lg bg-black border border-hairline flex items-center justify-center shrink-0">
                     <svg class="w-5 h-5" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M16 74 C21 60, 26 42, 33 42 C39 42, 43 56, 48 67 C49.5 70, 51.5 70, 53 66 C57 53, 62 24, 69 24 C76 24, 80 48, 84 71 A 4.8 4.8 0 0 1 74.8 73.2 C71.5 55, 69 36, 68.5 36 C67.5 36, 63 59, 58 71 C54 79, 46 79, 42 70 C38 61, 35 48, 33 48 C30.5 48, 24.5 63, 17.5 74.5 Z" fill="#FFFFFF"/>
                     </svg>
                 </div>
-                <span class="text-sm font-mono font-semibold tracking-widest uppercase">MONO // 简记</span>
+                <span class="text-xs sm:text-sm font-mono font-semibold tracking-wider uppercase whitespace-nowrap">MONO // 简记</span>
             </div>
-            <div class="flex items-center gap-1.5">
-                <!-- 云端同步状态按钮 -->
-                <button id="cloudSyncBtn" type="button" title="GitHub 云端同步" class="relative w-8 h-8 rounded-lg bg-carbon border border-hairline text-zinc-400 hover:text-white hover:border-hairline-strong transition flex items-center justify-center">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15a4.5 4.5 0 004.5 4.5H18a3.75 3.75 0 001.332-7.257 3 3 0 00-3.758-3.848 5.25 5.25 0 00-10.233 2.33A4.502 4.502 0 002.25 15z"/>
-                    </svg>
-                    <span id="cloudSyncDot" class="hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-black"></span>
+            <div class="flex items-center gap-1.5 min-w-0">
+                <!-- 当前用户与云端同步状态 -->
+                <button id="cloudSyncBtn" type="button" title="当前用户与云端同步" class="h-8 px-2 rounded-lg bg-carbon border border-hairline text-xs font-mono font-medium text-zinc-200 hover:text-white hover:border-hairline-strong transition flex items-center gap-1.5 max-w-[92px]">
+                    <span id="cloudSyncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+                    <span id="headerUsernameLabel" class="truncate">登录</span>
                 </button>
                 <!-- 货币切换 -->
-                <button id="currencyBtn" type="button" class="h-8 px-2.5 rounded-lg bg-carbon border border-hairline text-xs font-mono font-medium text-zinc-300 hover:text-white hover:border-hairline-strong transition">
+                <button id="currencyBtn" type="button" class="h-8 px-2 rounded-lg bg-carbon border border-hairline text-xs font-mono font-medium text-zinc-300 hover:text-white hover:border-hairline-strong transition shrink-0">
                     RM
                 </button>
-                <!-- 添加到主屏幕指引 -->
-                <button id="pwaGuideBtn" type="button" class="h-8 px-2.5 rounded-lg bg-carbon border border-hairline text-xs font-medium text-zinc-300 hover:text-white hover:border-hairline-strong transition flex items-center gap-1.5">
+                <!-- 添加到主屏幕与小组件指引 -->
+                <button id="pwaGuideBtn" type="button" title="主屏与 iOS 小组件" class="h-8 px-2 rounded-lg bg-carbon border border-hairline text-xs font-medium text-zinc-300 hover:text-white hover:border-hairline-strong transition flex items-center gap-1 shrink-0">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3"/>
                     </svg>
-                    <span>主屏快捷</span>
+                    <span>小组件</span>
                 </button>
             </div>
         </header>
@@ -426,13 +424,13 @@
                 <div class="p-3.5 rounded-xl bg-black border border-white/25 space-y-2.5">
                     <div class="flex items-center justify-between">
                         <p class="font-mono text-white font-semibold">iOS 桌面小组件 (今日支出)</p>
-                        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface text-zinc-300">Scriptable</span>
+                        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface text-zinc-300">免 Token</span>
                     </div>
                     <p class="text-zinc-400">
                         在 iPhone 桌面实时显示<strong class="text-white">今日支出、本月预算进度</strong>（支持小号 / 中号 / 锁屏小组件，点击直达记账）：<br>
-                        1. 先在右上角云朵开启 <strong class="text-white">GitHub 云端同步</strong><br>
-                        2. App Store 免费下载 <strong class="text-white">Scriptable</strong>，打开点右上角 <strong class="text-white">+</strong>，粘贴下方脚本并命名为 <span class="font-mono text-white">MONO 简记</span><br>
-                        3. 长按 iPhone 桌面 → <strong class="text-white">+</strong> → 添加 <strong class="text-white">Scriptable</strong> 小组件 → 长按编辑选择 <span class="font-mono text-white">MONO 简记</span>
+                        1. App Store 免费下载 <strong class="text-white">Scriptable</strong><br>
+                        2. 点击下方按钮一键复制脚本（已自动填入你当前用户名）<br>
+                        3. 打开 Scriptable 点右上角 <strong class="text-white">+</strong> 粘贴保存为 <span class="font-mono text-white">MONO 简记</span>，再添加到桌面小组件即可
                     </p>
                     <button type="button" id="copyWidgetScriptBtn" class="w-full py-2.5 rounded-xl bg-white text-black text-xs font-bold active:scale-[0.98] transition flex items-center justify-center gap-1.5">
                         <span>一键复制 iOS 小组件脚本</span>
@@ -492,70 +490,36 @@
         </div>
     </div>
 
-    <!-- 5. GitHub 私有 Gist 云端同步弹窗 -->
+    <!-- 5. 账户与云端同步弹窗 -->
     <div id="syncModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-5">
         <div class="bg-carbon border border-hairline rounded-2xl max-w-sm w-full p-6 modal-in max-h-[88vh] overflow-y-auto">
-            <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-2">
                     <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15a4.5 4.5 0 004.5 4.5H18a3.75 3.75 0 001.332-7.257 3 3 0 00-3.758-3.848 5.25 5.25 0 00-10.233 2.33A4.502 4.502 0 002.25 15z"/>
                     </svg>
-                    <h3 class="text-sm font-semibold text-white">GitHub 云端同步</h3>
+                    <h3 class="text-sm font-semibold text-white">账户与云端同步</h3>
                 </div>
                 <button type="button" data-close="syncModal" class="text-zinc-500 hover:text-white">✕</button>
             </div>
 
-            <!-- 未连接视图 -->
-            <div id="syncSetupView" class="space-y-4">
-                <p class="text-xs text-zinc-400 leading-relaxed">
-                    使用你自己的 GitHub <strong class="text-white">私有 Gist</strong> 保存账单（仅你可见、永久免费不休眠）。换手机或清缓存后，填入同一个 Token 即可自动同步所有记录。
-                </p>
-
-                <form id="syncConnectForm" class="space-y-3">
-                    <div>
-                        <label for="syncTokenInput" class="block text-[11px] font-mono uppercase tracking-wider text-zinc-400 mb-1.5">GitHub Token (仅需 gist 权限)</label>
-                        <input type="password" id="syncTokenInput" autocomplete="off" spellcheck="false" placeholder="粘贴 ghp_... 或 github_pat_..." required
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-hairline text-xs font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-white transition">
-                    </div>
-                    <button type="submit" id="connectSyncBtn" class="w-full py-2.5 rounded-xl bg-white text-black text-xs font-bold active:scale-[0.98] transition">
-                        连接并立即同步
-                    </button>
-                </form>
-
-                <div class="p-3.5 rounded-xl bg-black border border-hairline space-y-2 text-[11px] text-zinc-400 leading-relaxed">
-                    <p class="font-mono text-zinc-200 font-semibold">如何 10 秒获取 Token：</p>
-                    <p>1. 点击下方链接打开 GitHub（已自动勾选 <span class="font-mono text-white">gist</span> 权限）</p>
-                    <p>2. Expiration 选择 <strong class="text-white">No expiration</strong>，滑到底部点 <strong class="text-white">Generate token</strong></p>
-                    <p>3. 复制生成的 Token 粘贴到上方即可（Token 仅保存在你当前设备的浏览器中）</p>
-                    <a href="https://github.com/settings/tokens/new?scopes=gist&description=MONO%20%E7%AE%80%E8%AE%B0%E4%BA%91%E7%AB%AF%E5%90%8C%E6%AD%A5" target="_blank" rel="noopener noreferrer"
-                        class="inline-flex items-center gap-1 text-white font-semibold underline underline-offset-4 hover:text-zinc-200 pt-1">
-                        <span>前往 GitHub 生成 Token ↗</span>
-                    </a>
-                </div>
-            </div>
-
-            <!-- 已连接视图 -->
-            <div id="syncConnectedView" class="hidden space-y-4">
+            <div class="space-y-4">
                 <div class="p-4 rounded-xl bg-black border border-hairline space-y-2.5 text-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-zinc-500">当前用户</span>
+                        <span id="syncUsernameText" class="font-mono font-semibold text-white">-</span>
+                    </div>
                     <div class="flex items-center justify-between">
                         <span class="text-zinc-500">同步状态</span>
                         <span id="syncStatusText" class="font-mono font-semibold text-emerald-400">已同步</span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-zinc-500">GitHub 账号</span>
-                        <span id="syncUsernameText" class="font-mono text-white">-</span>
                     </div>
                     <div class="flex items-center justify-between">
                         <span class="text-zinc-500">上次同步</span>
                         <span id="syncLastTimeText" class="font-mono text-zinc-300">-</span>
                     </div>
                     <div class="flex items-center justify-between">
-                        <span class="text-zinc-500">云端记录</span>
+                        <span class="text-zinc-500">账单记录</span>
                         <span id="syncRecordCountText" class="font-mono text-zinc-300">0 笔</span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-zinc-500">私有 Gist</span>
-                        <a id="syncGistLink" href="#" target="_blank" rel="noopener noreferrer" class="font-mono text-zinc-300 hover:text-white underline underline-offset-2 truncate max-w-[160px]">-</a>
                     </div>
                 </div>
 
@@ -563,13 +527,13 @@
                     <button type="button" id="syncNowBtn" class="py-2.5 rounded-xl bg-white text-black text-xs font-bold active:scale-[0.98] transition">
                         立即同步
                     </button>
-                    <button type="button" id="disconnectSyncBtn" class="py-2.5 rounded-xl bg-surface border border-hairline text-zinc-300 hover:text-white text-xs font-semibold transition">
-                        断开连接
+                    <button type="button" id="switchUserBtn" class="py-2.5 rounded-xl bg-surface border border-hairline text-zinc-300 hover:text-white text-xs font-semibold transition">
+                        切换用户
                     </button>
                 </div>
 
                 <p class="text-[11px] text-zinc-500 leading-relaxed">
-                    每次记账、删除或修改设置后会自动合并同步到私有 Gist；换新手机时只需输入同一个 Token 即可自动拉取全部历史账单。
+                    每个白名单用户名拥有独立的云端账本，多设备输入同一用户名即可自动实时同步。换手机只需再次输入你的用户名。
                 </p>
             </div>
 
@@ -592,6 +556,47 @@
         </div>
     </div>
 
+    <!-- 6. 全屏白名单用户名登录页 -->
+    <div id="loginOverlay" class="hidden fixed inset-0 z-40 bg-black flex items-center justify-center p-6">
+        <div class="w-full max-w-xs space-y-6 modal-in">
+            <div class="flex flex-col items-center text-center">
+                <div class="w-14 h-14 rounded-2xl bg-carbon border border-hairline flex items-center justify-center mb-4">
+                    <svg class="w-9 h-9" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M16 74 C21 60, 26 42, 33 42 C39 42, 43 56, 48 67 C49.5 70, 51.5 70, 53 66 C57 53, 62 24, 69 24 C76 24, 80 48, 84 71 A 4.8 4.8 0 0 1 74.8 73.2 C71.5 55, 69 36, 68.5 36 C67.5 36, 63 59, 58 71 C54 79, 46 79, 42 70 C38 61, 35 48, 33 48 C30.5 48, 24.5 63, 17.5 74.5 Z" fill="#FFFFFF"/>
+                    </svg>
+                </div>
+                <p class="text-[11px] font-mono tracking-[0.25em] text-zinc-500 uppercase">MONO // 简记</p>
+                <h1 class="text-xl font-bold text-white mt-1.5">输入专属用户名</h1>
+                <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">无需密码，输入管理员分配的用户名即可进入你的独立云端账本</p>
+            </div>
+
+            <form id="loginForm" class="space-y-3.5">
+                <div>
+                    <label for="loginUsernameInput" class="block text-[11px] font-mono uppercase tracking-wider text-zinc-500 mb-1.5">USERNAME</label>
+                    <input type="text" id="loginUsernameInput" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"
+                        placeholder="例如：jjlimm" required
+                        class="w-full px-4 py-3.5 rounded-xl bg-carbon border border-hairline text-base font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-white transition">
+                </div>
+
+                <!-- 仅在本机存在旧版未迁移账单时显示 -->
+                <label id="migrateLegacyBox" class="hidden flex items-center gap-2.5 p-3 rounded-xl bg-carbon border border-hairline cursor-pointer">
+                    <input type="checkbox" id="migrateLegacyCheckbox" checked class="w-4 h-4 accent-white rounded">
+                    <span id="migrateLegacyText" class="text-xs text-zinc-300">同时导入本机原有账单到该用户</span>
+                </label>
+
+                <p id="loginErrorText" class="hidden text-xs text-red-400 font-medium px-1"></p>
+
+                <button type="submit" id="loginSubmitBtn" class="w-full py-3.5 rounded-xl bg-white text-black text-sm font-bold tracking-wide active:scale-[0.98] transition shadow-[0_0_24px_rgba(255,255,255,0.12)]">
+                    进入账本
+                </button>
+            </form>
+
+            <p class="text-center text-[11px] text-zinc-600 font-mono">
+                ALLOWLIST PROTECTED · CLOUD SYNC
+            </p>
+        </div>
+    </div>
+
     <!-- 极简黑白 Toast 提示 -->
     <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-2 transition-all duration-200">
         <div id="toastInner" class="px-4 py-2 rounded-full bg-white text-black text-xs font-semibold shadow-2xl flex items-center gap-2 whitespace-nowrap">
@@ -604,10 +609,11 @@
          * MONO // 简记 - 科技感黑白个人记账核心逻辑
          */
 
-        const STORAGE_KEY = 'mono_tracker_v1';
-        const SYNC_CONFIG_KEY = 'mono_gist_sync_v1';
-        const GIST_FILENAME = 'mono_expenses_data.json';
-        const GIST_DESCRIPTION = 'MONO // 简记 云端同步数据';
+        const LEGACY_STORAGE_KEY = 'mono_tracker_v1';
+        const LEGACY_MIGRATED_KEY = 'mono_legacy_migrated_v2';
+        const ACTIVE_USER_KEY = 'mono_active_user_v2';
+        const USER_LEDGER_PREFIX = 'mono_ledger_v2_';
+        const FIREBASE_DB_URL = 'https://mono-b7490-default-rtdb.asia-southeast1.firebasedatabase.app';
 
         // 严格按照用户指定的 8 个日常消费类别 + 极简线性 SVG 图标
         const CATEGORIES = [
@@ -686,11 +692,10 @@
             pendingDeleteId: null
         };
 
-        // 云端同步配置与运行态（Token 仅存本地浏览器）
-        let syncConfig = {
-            token: '',
-            gistId: '',
+        // 当前登录用户会话与云端同步运行态
+        let authSession = {
             username: '',
+            displayName: '',
             lastSyncedAt: 0
         };
         const syncRuntime = {
@@ -842,16 +847,97 @@
             }, 2200);
         }
 
-        // ==================== 持久化与 GitHub 私有 Gist 云端同步 ====================
+        // ==================== 多用户白名单会话与 Firebase 云端同步 ====================
 
         function isSampleRecord(item) {
             return Boolean(item && typeof item.id === 'string' && /^s_\d+_\d+$/.test(item.id));
         }
 
-        function loadData() {
+        function normalizeUsername(raw) {
+            return String(raw || '').trim().toLowerCase();
+        }
+
+        function isValidUsername(u) {
+            return /^[a-z0-9_-]{2,32}$/.test(u);
+        }
+
+        function getUserLedgerKey(username) {
+            return `${USER_LEDGER_PREFIX}${username}`;
+        }
+
+        function readLegacyLocalData() {
+            try {
+                if (localStorage.getItem(LEGACY_MIGRATED_KEY) === '1') return null;
+                const raw = localStorage.getItem(LEGACY_STORAGE_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                const list = Array.isArray(parsed.transactions)
+                    ? parsed.transactions.filter(t => t && t.id && !isSampleRecord(t))
+                    : [];
+                if (list.length === 0) return null;
+                return {
+                    transactions: list,
+                    budget: typeof parsed.budget === 'number' ? parsed.budget : 3000,
+                    currency: parsed.currency || 'RM',
+                    deletedIds: parsed.deletedIds && typeof parsed.deletedIds === 'object' ? parsed.deletedIds : {},
+                    updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : Date.now(),
+                    settingsUpdatedAt: typeof parsed.settingsUpdatedAt === 'number' ? parsed.settingsUpdatedAt : Date.now()
+                };
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function resetInMemoryLedger() {
+            state.transactions = [];
+            state.budget = 3000;
+            state.currency = 'RM';
+            state.deletedIds = {};
+            state.updatedAt = 0;
+            state.settingsUpdatedAt = 0;
+        }
+
+        function loadActiveSession() {
+            try {
+                const raw = localStorage.getItem(ACTIVE_USER_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    const username = normalizeUsername(parsed && parsed.username);
+                    if (isValidUsername(username)) {
+                        authSession = {
+                            username,
+                            displayName: typeof parsed.displayName === 'string' ? parsed.displayName.trim() : '',
+                            lastSyncedAt: typeof parsed.lastSyncedAt === 'number' ? parsed.lastSyncedAt : 0
+                        };
+                        syncRuntime.status = 'synced';
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.error('Session load error:', e);
+            }
+            authSession = { username: '', displayName: '', lastSyncedAt: 0 };
+            syncRuntime.status = 'idle';
+        }
+
+        function saveActiveSession() {
+            try {
+                if (!authSession.username) {
+                    localStorage.removeItem(ACTIVE_USER_KEY);
+                } else {
+                    localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(authSession));
+                }
+            } catch (e) {
+                console.error('Session save error:', e);
+            }
+        }
+
+        function loadUserData(username) {
+            resetInMemoryLedger();
+            if (!username) return;
             let purgedSamples = false;
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
+                const raw = localStorage.getItem(getUserLedgerKey(username));
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     state.transactions = Array.isArray(parsed.transactions) ? parsed.transactions : [];
@@ -861,7 +947,6 @@
                     if (typeof parsed.updatedAt === 'number') state.updatedAt = parsed.updatedAt;
                     if (typeof parsed.settingsUpdatedAt === 'number') state.settingsUpdatedAt = parsed.settingsUpdatedAt;
 
-                    // 自动清理旧版“示例数据”生成的假消费明细（id 形如 s_<timestamp>_<n>）
                     const now = Date.now();
                     const cleaned = [];
                     for (const tx of state.transactions) {
@@ -878,9 +963,8 @@
                     }
                 }
             } catch (e) {
-                console.error('Load error:', e);
+                console.error('Load user data error:', e);
             }
-            loadSyncConfig();
             if (purgedSamples) {
                 saveData({ skipCloud: true });
             }
@@ -888,7 +972,7 @@
 
         function buildSyncPayload() {
             return {
-                version: 1,
+                version: 2,
                 updatedAt: state.updatedAt || Date.now(),
                 settingsUpdatedAt: state.settingsUpdatedAt || 0,
                 budget: state.budget,
@@ -899,6 +983,7 @@
         }
 
         function saveData(options = {}) {
+            if (!authSession.username) return;
             const { skipCloud = false, touchSettings = false } = options;
             const now = Date.now();
             if (!skipCloud) {
@@ -906,7 +991,7 @@
                 if (touchSettings) state.settingsUpdatedAt = now;
             }
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                localStorage.setItem(getUserLedgerKey(authSession.username), JSON.stringify({
                     transactions: state.transactions,
                     budget: state.budget,
                     currency: state.currency,
@@ -917,40 +1002,8 @@
             } catch (e) {
                 showToast('存储空间不足');
             }
-            if (!skipCloud && syncConfig.token) {
+            if (!skipCloud && authSession.username) {
                 scheduleCloudSync();
-            }
-        }
-
-        function loadSyncConfig() {
-            try {
-                const raw = localStorage.getItem(SYNC_CONFIG_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    syncConfig = {
-                        token: typeof parsed.token === 'string' ? parsed.token.trim() : '',
-                        gistId: typeof parsed.gistId === 'string' ? parsed.gistId.trim() : '',
-                        username: typeof parsed.username === 'string' ? parsed.username.trim() : '',
-                        lastSyncedAt: typeof parsed.lastSyncedAt === 'number' ? parsed.lastSyncedAt : 0
-                    };
-                    if (syncConfig.token) {
-                        syncRuntime.status = 'synced';
-                    }
-                }
-            } catch (e) {
-                console.error('Sync config load error:', e);
-            }
-        }
-
-        function saveSyncConfig() {
-            try {
-                if (!syncConfig.token) {
-                    localStorage.removeItem(SYNC_CONFIG_KEY);
-                } else {
-                    localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
-                }
-            } catch (e) {
-                console.error('Sync config save error:', e);
             }
         }
 
@@ -958,31 +1011,40 @@
             const now = Date.now();
             const cutoff = now - 180 * 24 * 60 * 60 * 1000; // 保留 180 天删除墓碑记录
 
+            const safeKey = (k) => String(k || '').replace(/[.#$\[\]\/]/g, '_');
             const mergedDeleted = {};
             const addDeleted = (map) => {
                 if (!map || typeof map !== 'object') return;
                 for (const [id, ts] of Object.entries(map)) {
+                    const cleanId = safeKey(id);
                     const numTs = Number(ts) || now;
-                    if (numTs >= cutoff) {
-                        mergedDeleted[id] = Math.max(mergedDeleted[id] || 0, numTs);
+                    if (cleanId && numTs >= cutoff) {
+                        mergedDeleted[cleanId] = Math.max(mergedDeleted[cleanId] || 0, numTs);
                     }
                 }
             };
             addDeleted(remoteData && remoteData.deletedIds);
             addDeleted(localData && localData.deletedIds);
 
+            const toTxArray = (raw) => {
+                if (Array.isArray(raw)) return raw;
+                if (raw && typeof raw === 'object') return Object.values(raw);
+                return [];
+            };
+
             const txMap = new Map();
-            const addTxList = (list) => {
-                if (!Array.isArray(list)) return;
+            const addTxList = (rawList) => {
+                const list = toTxArray(rawList);
                 for (const item of list) {
                     if (!item || !item.id) continue;
+                    const cleanId = safeKey(item.id);
                     if (isSampleRecord(item)) {
-                        mergedDeleted[item.id] = Math.max(mergedDeleted[item.id] || 0, now);
+                        mergedDeleted[cleanId] = Math.max(mergedDeleted[cleanId] || 0, now);
                         continue;
                     }
-                    if (mergedDeleted[item.id]) continue;
+                    if (mergedDeleted[cleanId]) continue;
                     const normalized = {
-                        id: String(item.id),
+                        id: cleanId,
                         category: String(item.category || '饮食'),
                         amount: Math.round((Number(item.amount) || 0) * 100) / 100,
                         date: String(item.date || getTodayStr()),
@@ -1034,7 +1096,7 @@
             const canonical = (p) => JSON.stringify({
                 budget: p && p.budget,
                 currency: p && p.currency,
-                transactions: Array.isArray(p && p.transactions) ? p.transactions : [],
+                transactions: toTxArray(p && p.transactions),
                 deletedIds: p && p.deletedIds ? Object.keys(p.deletedIds).sort() : []
             });
 
@@ -1045,106 +1107,43 @@
             };
         }
 
-        async function githubGistFetch(url, token, options = {}) {
-            const headers = {
-                'Authorization': `Bearer ${token}`,
-                'Accept': 'application/vnd.github+json',
-                ...(options.body ? { 'Content-Type': 'application/json' } : {})
-            };
+        async function firebaseFetch(path, options = {}) {
+            const url = `${FIREBASE_DB_URL}${path}`;
             const resp = await fetch(url, {
                 ...options,
                 cache: 'no-store',
-                headers
+                headers: {
+                    ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+                    ...(options.headers || {})
+                }
             });
             if (!resp.ok) {
                 const err = new Error(`HTTP ${resp.status}`);
                 err.status = resp.status;
-                try {
-                    const data = await resp.json();
-                    if (data && data.message) err.apiMessage = data.message;
-                } catch (_) {}
                 throw err;
             }
             return resp.json();
         }
 
-        async function findOrCreateCloudGist(token) {
-            // 1. 尝试识别账号名（Fine-grained Token 若无 user 权限则跳过，不阻断同步）
-            if (!syncConfig.username) {
-                try {
-                    const user = await githubGistFetch('https://api.github.com/user', token);
-                    if (user && user.login) syncConfig.username = user.login;
-                } catch (_) {}
+        async function checkAllowlistUsername(username) {
+            const val = await firebaseFetch(`/allowlist/${encodeURIComponent(username)}.json`);
+            if (val === null || val === undefined || val === false) {
+                return { allowed: false, displayName: '' };
             }
-
-            // 2. 在用户的私有 Gist 中查找已有账单文件（换新手机时自动找回）
-            const gists = await githubGistFetch('https://api.github.com/gists?per_page=100', token);
-            if (Array.isArray(gists)) {
-                const existing = gists.find(g => g.files && g.files[GIST_FILENAME] && !g.public)
-                    || gists.find(g => g.files && g.files[GIST_FILENAME]);
-                if (existing) {
-                    if (!syncConfig.username && existing.owner && existing.owner.login) {
-                        syncConfig.username = existing.owner.login;
-                    }
-                    syncConfig.gistId = existing.id;
-                    saveSyncConfig();
-                    return { gistId: existing.id, created: false };
-                }
-            }
-
-            // 3. 首次使用：创建一个新的私有 Gist（public: false）
-            const payload = buildSyncPayload();
-            const created = await githubGistFetch('https://api.github.com/gists', token, {
-                method: 'POST',
-                body: JSON.stringify({
-                    description: GIST_DESCRIPTION,
-                    public: false,
-                    files: {
-                        [GIST_FILENAME]: {
-                            content: JSON.stringify(payload, null, 2)
-                        }
-                    }
-                })
-            });
-            if (!syncConfig.username && created.owner && created.owner.login) {
-                syncConfig.username = created.owner.login;
-            }
-            syncConfig.gistId = created.id;
-            syncConfig.lastSyncedAt = Date.now();
-            saveSyncConfig();
-            return { gistId: created.id, created: true };
+            const displayName = (typeof val === 'string' && val.trim() && val.trim().toLowerCase() !== 'true')
+                ? val.trim()
+                : '';
+            return { allowed: true, displayName };
         }
 
-        async function readCloudGistPayload(token, gistId) {
-            const gist = await githubGistFetch(`https://api.github.com/gists/${gistId}`, token);
-            if (!syncConfig.username && gist.owner && gist.owner.login) {
-                syncConfig.username = gist.owner.login;
-            }
-            const fileObj = gist.files && gist.files[GIST_FILENAME];
-            if (!fileObj) return null;
-            let rawText = fileObj.content || '';
-            if (fileObj.truncated && fileObj.raw_url) {
-                const rawResp = await fetch(fileObj.raw_url, { cache: 'no-store' });
-                if (rawResp.ok) rawText = await rawResp.text();
-            }
-            try {
-                return JSON.parse(rawText);
-            } catch (_) {
-                return null;
-            }
+        async function readCloudLedger(username) {
+            return firebaseFetch(`/ledgers/${encodeURIComponent(username)}.json`);
         }
 
-        async function writeCloudGistPayload(token, gistId, payload) {
-            await githubGistFetch(`https://api.github.com/gists/${gistId}`, token, {
-                method: 'PATCH',
-                body: JSON.stringify({
-                    description: GIST_DESCRIPTION,
-                    files: {
-                        [GIST_FILENAME]: {
-                            content: JSON.stringify(payload, null, 2)
-                        }
-                    }
-                })
+        async function writeCloudLedger(username, payload) {
+            await firebaseFetch(`/ledgers/${encodeURIComponent(username)}.json`, {
+                method: 'PUT',
+                body: JSON.stringify(payload)
             });
         }
 
@@ -1159,18 +1158,19 @@
         }
 
         function scheduleCloudSync() {
-            if (!syncConfig.token) return;
+            if (!authSession.username) return;
             syncRuntime.status = 'pending';
             updateSyncUI();
             clearTimeout(syncRuntime.debounceTimer);
             syncRuntime.debounceTimer = setTimeout(() => {
                 syncWithCloud({ silent: true });
-            }, 900);
+            }, 800);
         }
 
         async function syncWithCloud(options = {}) {
             const { silent = false, forcePush = false } = options;
-            if (!syncConfig.token) return false;
+            const activeUser = authSession.username;
+            if (!activeUser) return false;
 
             if (syncRuntime.inFlight) {
                 syncRuntime.needsResync = true;
@@ -1184,67 +1184,45 @@
             updateSyncUI();
 
             try {
-                let createdFresh = false;
-                if (!syncConfig.gistId) {
-                    const res = await findOrCreateCloudGist(syncConfig.token);
-                    createdFresh = res.created;
+                const remotePayload = await readCloudLedger(activeUser);
+                // 防止请求返回时用户已经切换账号
+                if (authSession.username !== activeUser) return false;
+
+                const localPayload = buildSyncPayload();
+                const { merged, changedLocal, changedRemote } = mergeSyncPayloads(localPayload, remotePayload);
+
+                if (changedLocal) {
+                    state.transactions = merged.transactions;
+                    state.budget = merged.budget;
+                    state.currency = merged.currency;
+                    state.deletedIds = merged.deletedIds;
+                    state.updatedAt = merged.updatedAt;
+                    state.settingsUpdatedAt = merged.settingsUpdatedAt;
+                    saveData({ skipCloud: true });
+                    refreshAllViewsAfterSync();
                 }
 
-                if (!createdFresh) {
-                    let remotePayload = null;
-                    try {
-                        remotePayload = await readCloudGistPayload(syncConfig.token, syncConfig.gistId);
-                    } catch (err) {
-                        if (err.status === 404) {
-                            syncConfig.gistId = '';
-                            const res = await findOrCreateCloudGist(syncConfig.token);
-                            createdFresh = res.created;
-                            if (!createdFresh) {
-                                remotePayload = await readCloudGistPayload(syncConfig.token, syncConfig.gistId);
-                            }
-                        } else {
-                            throw err;
-                        }
-                    }
-
-                    if (!createdFresh) {
-                        const localPayload = buildSyncPayload();
-                        const { merged, changedLocal, changedRemote } = mergeSyncPayloads(localPayload, remotePayload);
-
-                        if (changedLocal) {
-                            state.transactions = merged.transactions;
-                            state.budget = merged.budget;
-                            state.currency = merged.currency;
-                            state.deletedIds = merged.deletedIds;
-                            state.updatedAt = merged.updatedAt;
-                            state.settingsUpdatedAt = merged.settingsUpdatedAt;
-                            saveData({ skipCloud: true });
-                            refreshAllViewsAfterSync();
-                        }
-
-                        if (changedRemote || forcePush) {
-                            await writeCloudGistPayload(syncConfig.token, syncConfig.gistId, merged);
-                        }
-                    }
+                if (changedRemote || forcePush) {
+                    await writeCloudLedger(activeUser, merged);
                 }
 
-                syncConfig.lastSyncedAt = Date.now();
-                saveSyncConfig();
+                authSession.lastSyncedAt = Date.now();
+                saveActiveSession();
                 syncRuntime.status = 'synced';
                 syncRuntime.errorMsg = '';
                 updateSyncUI();
 
                 if (!silent) {
-                    showToast(`云端同步完成 · 共 ${state.transactions.length} 笔`);
+                    showToast(`已同步 · 共 ${state.transactions.length} 笔`);
                 }
                 return true;
             } catch (err) {
-                console.error('Cloud sync error:', err);
+                console.error('Firebase sync error:', err);
                 const isAuthErr = err && (err.status === 401 || err.status === 403);
                 syncRuntime.status = isAuthErr ? 'error' : 'pending';
                 syncRuntime.errorMsg = isAuthErr
-                    ? 'Token 无效或缺少 gist 权限'
-                    : '网络离线或请求失败，联网后将自动重试';
+                    ? '该用户名已被移出白名单'
+                    : '网络离线或请求失败，联网后自动重试';
                 updateSyncUI();
                 if (!silent) {
                     showToast(syncRuntime.errorMsg);
@@ -1252,49 +1230,135 @@
                 return false;
             } finally {
                 syncRuntime.inFlight = false;
-                if (syncRuntime.needsResync && syncConfig.token) {
+                if (syncRuntime.needsResync && authSession.username === activeUser) {
                     syncRuntime.needsResync = false;
                     setTimeout(() => syncWithCloud({ silent: true }), 400);
                 }
             }
         }
 
-        async function connectCloudSync(tokenRaw) {
-            const token = String(tokenRaw || '').trim();
-            if (!token) {
-                showToast('请输入 GitHub Token');
-                return;
-            }
-            const btn = document.getElementById('connectSyncBtn');
-            btn.disabled = true;
-            btn.textContent = '正在连接并同步...';
+        function showLoginOverlay(prefill = '', errMsg = '') {
+            const overlay = document.getElementById('loginOverlay');
+            const input = document.getElementById('loginUsernameInput');
+            const errEl = document.getElementById('loginErrorText');
+            const legacyBox = document.getElementById('migrateLegacyBox');
+            const legacyText = document.getElementById('migrateLegacyText');
+            const legacyCheck = document.getElementById('migrateLegacyCheckbox');
 
-            const prevConfig = { ...syncConfig };
-            syncConfig = { token, gistId: '', username: '', lastSyncedAt: 0 };
-
-            const ok = await syncWithCloud({ silent: false });
-            btn.disabled = false;
-            btn.textContent = '连接并立即同步';
-
-            if (!ok) {
-                syncConfig = prevConfig;
-                saveSyncConfig();
-                if (!syncConfig.token) syncRuntime.status = 'idle';
-                updateSyncUI();
+            const legacy = readLegacyLocalData();
+            if (legacy && legacy.transactions.length > 0) {
+                legacyBox.classList.remove('hidden');
+                legacyText.textContent = `同时导入本机原有 ${legacy.transactions.length} 笔账单到该用户`;
+                legacyCheck.checked = true;
             } else {
-                document.getElementById('syncTokenInput').value = '';
+                legacyBox.classList.add('hidden');
+            }
+
+            if (prefill) input.value = prefill;
+            if (errMsg) {
+                errEl.textContent = errMsg;
+                errEl.classList.remove('hidden');
+            } else {
+                errEl.textContent = '';
+                errEl.classList.add('hidden');
+            }
+            overlay.classList.remove('hidden');
+            setTimeout(() => input.focus(), 80);
+        }
+
+        function hideLoginOverlay() {
+            document.getElementById('loginOverlay').classList.add('hidden');
+        }
+
+        async function loginWithUsername(rawInput, options = {}) {
+            const { silent = false } = options;
+            const errEl = document.getElementById('loginErrorText');
+            const btn = document.getElementById('loginSubmitBtn');
+            const username = normalizeUsername(rawInput);
+
+            if (!isValidUsername(username)) {
+                const msg = '用户名需为 2-32 位小写字母、数字、- 或 _';
+                errEl.textContent = msg;
+                errEl.classList.remove('hidden');
+                return false;
+            }
+
+            errEl.classList.add('hidden');
+            btn.disabled = true;
+            btn.textContent = '正在验证白名单...';
+
+            try {
+                const check = await checkAllowlistUsername(username);
+                if (!check.allowed) {
+                    errEl.textContent = `用户名 "${username}" 未在白名单中，请联系管理员开通`;
+                    errEl.classList.remove('hidden');
+                    btn.disabled = false;
+                    btn.textContent = '进入账本';
+                    return false;
+                }
+
+                // 切换为该用户的独立会话与本地缓存
+                clearTimeout(syncRuntime.debounceTimer);
+                authSession = {
+                    username,
+                    displayName: check.displayName,
+                    lastSyncedAt: 0
+                };
+                saveActiveSession();
+                loadUserData(username);
+
+                // 如果勾选了迁移本机旧版账单（仅首次生效）
+                const legacyBox = document.getElementById('migrateLegacyBox');
+                const legacyCheck = document.getElementById('migrateLegacyCheckbox');
+                const legacy = readLegacyLocalData();
+                if (legacy && !legacyBox.classList.contains('hidden') && legacyCheck.checked) {
+                    const { merged } = mergeSyncPayloads(buildSyncPayload(), legacy);
+                    state.transactions = merged.transactions;
+                    state.budget = merged.budget;
+                    state.currency = merged.currency;
+                    state.deletedIds = merged.deletedIds;
+                    state.updatedAt = Date.now();
+                    state.settingsUpdatedAt = Date.now();
+                    localStorage.setItem(LEGACY_MIGRATED_KEY, '1');
+                    saveData({ skipCloud: true });
+                }
+
+                hideLoginOverlay();
+                refreshAllViewsAfterSync();
                 updateSyncUI();
+
+                btn.disabled = false;
+                btn.textContent = '进入账本';
+
+                await syncWithCloud({ silent: true });
+                if (!silent) {
+                    const label = check.displayName ? `@${username} (${check.displayName})` : `@${username}`;
+                    showToast(`欢迎回来，${label}`);
+                }
+                return true;
+            } catch (err) {
+                console.error('Login error:', err);
+                errEl.textContent = '网络异常，无法验证白名单，请稍后重试';
+                errEl.classList.remove('hidden');
+                btn.disabled = false;
+                btn.textContent = '进入账本';
+                return false;
             }
         }
 
-        function disconnectCloudSync() {
+        function logoutUser() {
             clearTimeout(syncRuntime.debounceTimer);
-            syncConfig = { token: '', gistId: '', username: '', lastSyncedAt: 0 };
+            closeModal('syncModal');
+            authSession = { username: '', displayName: '', lastSyncedAt: 0 };
             syncRuntime.status = 'idle';
             syncRuntime.errorMsg = '';
-            saveSyncConfig();
+            saveActiveSession();
+            resetInMemoryLedger();
+            refreshAllViewsAfterSync();
             updateSyncUI();
-            showToast('已断开云端同步（本地记录已保留）');
+            goToStepCategory();
+            showLoginOverlay();
+            showToast('已退出当前用户');
         }
 
         function formatSyncTime(ts) {
@@ -1307,24 +1371,21 @@
         function updateSyncUI() {
             const btn = document.getElementById('cloudSyncBtn');
             const dot = document.getElementById('cloudSyncDot');
-            const setupView = document.getElementById('syncSetupView');
-            const connectedView = document.getElementById('syncConnectedView');
-            if (!btn || !dot) return;
+            const headerLabel = document.getElementById('headerUsernameLabel');
+            if (!btn || !dot || !headerLabel) return;
 
-            const isConnected = Boolean(syncConfig.token);
-            dot.classList.remove('hidden', 'bg-emerald-400', 'bg-amber-400', 'bg-red-400', 'bg-white', 'animate-pulse');
+            const isLoggedIn = Boolean(authSession.username);
+            dot.classList.remove('hidden', 'bg-emerald-400', 'bg-amber-400', 'bg-red-400', 'bg-white', 'animate-pulse', 'bg-zinc-600');
 
-            if (!isConnected) {
-                dot.classList.add('hidden');
-                btn.classList.remove('text-white', 'border-white/30');
-                btn.classList.add('text-zinc-400', 'border-hairline');
-                btn.title = '开启 GitHub 云端同步';
+            if (!isLoggedIn) {
+                dot.classList.add('bg-zinc-600');
+                headerLabel.textContent = '登录';
+                btn.title = '输入用户名登录';
             } else {
-                btn.classList.add('text-white');
-                btn.classList.remove('text-zinc-400');
+                headerLabel.textContent = `@${authSession.username}`;
                 if (syncRuntime.status === 'syncing') {
                     dot.classList.add('bg-white', 'animate-pulse');
-                    btn.title = '正在同步到 GitHub...';
+                    btn.title = '正在同步云端账本...';
                 } else if (syncRuntime.status === 'error') {
                     dot.classList.add('bg-red-400');
                     btn.title = syncRuntime.errorMsg || '同步出错';
@@ -1333,53 +1394,43 @@
                     btn.title = '有变更待同步';
                 } else {
                     dot.classList.add('bg-emerald-400');
-                    btn.title = `已同步 (${formatSyncTime(syncConfig.lastSyncedAt)})`;
+                    btn.title = `@${authSession.username} · 已同步`;
                 }
             }
 
-            if (setupView && connectedView) {
-                if (isConnected) {
-                    setupView.classList.add('hidden');
-                    connectedView.classList.remove('hidden');
-
-                    const statusEl = document.getElementById('syncStatusText');
-                    statusEl.classList.remove('text-emerald-400', 'text-amber-400', 'text-red-400', 'text-white');
-                    if (syncRuntime.status === 'syncing') {
-                        statusEl.textContent = '同步中...';
-                        statusEl.classList.add('text-white');
-                    } else if (syncRuntime.status === 'error') {
-                        statusEl.textContent = syncRuntime.errorMsg || '同步失败';
-                        statusEl.classList.add('text-red-400');
-                    } else if (syncRuntime.status === 'pending') {
-                        statusEl.textContent = '待同步';
-                        statusEl.classList.add('text-amber-400');
-                    } else {
-                        statusEl.textContent = '已同步';
-                        statusEl.classList.add('text-emerald-400');
-                    }
-
-                    document.getElementById('syncUsernameText').textContent = syncConfig.username ? `@${syncConfig.username}` : '已认证';
-                    document.getElementById('syncLastTimeText').textContent = formatSyncTime(syncConfig.lastSyncedAt);
-                    document.getElementById('syncRecordCountText').textContent = `${state.transactions.length} 笔`;
-
-                    const gistLink = document.getElementById('syncGistLink');
-                    if (syncConfig.gistId) {
-                        gistLink.textContent = `${syncConfig.gistId.slice(0, 10)}… ↗`;
-                        gistLink.href = `https://gist.github.com/${syncConfig.username ? syncConfig.username + '/' : ''}${syncConfig.gistId}`;
-                    } else {
-                        gistLink.textContent = '-';
-                        gistLink.href = '#';
-                    }
-
-                    const syncNowBtn = document.getElementById('syncNowBtn');
-                    if (syncNowBtn) {
-                        syncNowBtn.disabled = syncRuntime.inFlight;
-                        syncNowBtn.textContent = syncRuntime.inFlight ? '同步中...' : '立即同步';
-                    }
+            const statusEl = document.getElementById('syncStatusText');
+            if (statusEl) {
+                statusEl.classList.remove('text-emerald-400', 'text-amber-400', 'text-red-400', 'text-white');
+                if (syncRuntime.status === 'syncing') {
+                    statusEl.textContent = '同步中...';
+                    statusEl.classList.add('text-white');
+                } else if (syncRuntime.status === 'error') {
+                    statusEl.textContent = syncRuntime.errorMsg || '同步失败';
+                    statusEl.classList.add('text-red-400');
+                } else if (syncRuntime.status === 'pending') {
+                    statusEl.textContent = '待同步';
+                    statusEl.classList.add('text-amber-400');
                 } else {
-                    setupView.classList.remove('hidden');
-                    connectedView.classList.add('hidden');
+                    statusEl.textContent = '已同步';
+                    statusEl.classList.add('text-emerald-400');
                 }
+            }
+
+            const userEl = document.getElementById('syncUsernameText');
+            if (userEl) {
+                userEl.textContent = authSession.username
+                    ? (authSession.displayName ? `@${authSession.username} (${authSession.displayName})` : `@${authSession.username}`)
+                    : '-';
+            }
+            const timeEl = document.getElementById('syncLastTimeText');
+            if (timeEl) timeEl.textContent = formatSyncTime(authSession.lastSyncedAt);
+            const countEl = document.getElementById('syncRecordCountText');
+            if (countEl) countEl.textContent = `${state.transactions.length} 笔`;
+
+            const syncNowBtn = document.getElementById('syncNowBtn');
+            if (syncNowBtn) {
+                syncNowBtn.disabled = syncRuntime.inFlight;
+                syncNowBtn.textContent = syncRuntime.inFlight ? '同步中...' : '立即同步';
             }
         }
 
@@ -1458,13 +1509,10 @@
             }
 
             let scriptText = template;
-            const hasSync = Boolean(syncConfig.token);
-            if (hasSync) {
-                const safeToken = syncConfig.token.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-                const safeGistId = (syncConfig.gistId || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-                scriptText = scriptText
-                    .replace("const GITHUB_TOKEN = 'YOUR_GITHUB_TOKEN';", `const GITHUB_TOKEN = '${safeToken}';`)
-                    .replace("const GIST_ID = '';", `const GIST_ID = '${safeGistId}';`);
+            const user = authSession.username;
+            if (user) {
+                const safeUser = user.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                scriptText = scriptText.replace("const USERNAME = 'YOUR_USERNAME';", `const USERNAME = '${safeUser}';`);
             }
 
             let copied = false;
@@ -1484,9 +1532,9 @@
                     btn.innerHTML = '<span>✓ 已复制，去 Scriptable 粘贴即可</span>';
                     setTimeout(() => { btn.innerHTML = orig; }, 2200);
                 }
-                showToast(hasSync
-                    ? '已复制小组件脚本（已自动填入云端同步配置）'
-                    : '已复制脚本（请先开启云端同步或在脚本内填 Token）'
+                showToast(user
+                    ? `已复制小组件脚本（已自动填入 @${user}）`
+                    : '已复制脚本（请先登录或在脚本内填入用户名）'
                 );
             } else {
                 showToast('复制失败，请允许剪贴板权限');
@@ -2249,19 +2297,23 @@
             });
             document.getElementById('copyWidgetScriptBtn').addEventListener('click', copyIosWidgetScript);
 
-            // 云端同步弹窗
+            // 账户与云端同步弹窗
             document.getElementById('cloudSyncBtn').addEventListener('click', () => {
+                if (!authSession.username) {
+                    showLoginOverlay();
+                    return;
+                }
                 updateSyncUI();
                 openModal('syncModal');
             });
-            document.getElementById('syncConnectForm').addEventListener('submit', (e) => {
+            document.getElementById('loginForm').addEventListener('submit', (e) => {
                 e.preventDefault();
-                connectCloudSync(document.getElementById('syncTokenInput').value);
+                loginWithUsername(document.getElementById('loginUsernameInput').value);
             });
             document.getElementById('syncNowBtn').addEventListener('click', () => {
                 syncWithCloud({ silent: false, forcePush: false });
             });
-            document.getElementById('disconnectSyncBtn').addEventListener('click', disconnectCloudSync);
+            document.getElementById('switchUserBtn').addEventListener('click', logoutUser);
             document.getElementById('exportJsonBtn').addEventListener('click', exportJsonBackup);
             document.getElementById('importJsonBtn').addEventListener('click', () => {
                 document.getElementById('importJsonInput').click();
@@ -2337,11 +2389,11 @@
 
             // 联网恢复 & 切回前台时自动拉取云端最新账单
             window.addEventListener('online', () => {
-                if (syncConfig.token) syncWithCloud({ silent: true });
+                if (authSession.username) syncWithCloud({ silent: true });
             });
             document.addEventListener('visibilitychange', () => {
-                if (document.visibilityState === 'visible' && syncConfig.token) {
-                    const elapsed = Date.now() - (syncConfig.lastSyncedAt || 0);
+                if (document.visibilityState === 'visible' && authSession.username) {
+                    const elapsed = Date.now() - (authSession.lastSyncedAt || 0);
                     if (elapsed > 30000 || syncRuntime.status === 'pending') {
                         syncWithCloud({ silent: true });
                     }
@@ -2350,17 +2402,32 @@
         }
 
         // 启动
-        window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', async () => {
             generateAppIcon();
-            loadData();
-            document.getElementById('currencyBtn').textContent = state.currency;
+            loadActiveSession();
             renderCategoryGrid();
-            updateTodaySpend();
             initEvents();
-            updateSyncUI();
-            handleDeepLink();
-            if (syncConfig.token) {
+
+            const params = new URLSearchParams(window.location.search);
+            const urlUser = normalizeUsername(params.get('u') || params.get('user') || '');
+
+            if (urlUser && urlUser !== authSession.username) {
+                showLoginOverlay(urlUser);
+                const ok = await loginWithUsername(urlUser, { silent: false });
+                if (ok) handleDeepLink();
+                return;
+            }
+
+            if (authSession.username) {
+                loadUserData(authSession.username);
+                refreshAllViewsAfterSync();
+                updateSyncUI();
+                handleDeepLink();
                 syncWithCloud({ silent: true });
+            } else {
+                refreshAllViewsAfterSync();
+                updateSyncUI();
+                showLoginOverlay();
             }
         });
     </script>
