@@ -558,41 +558,40 @@
 
     <!-- 6. 全屏白名单用户名登录页 -->
     <div id="loginOverlay" class="hidden fixed inset-0 z-40 bg-black flex items-center justify-center p-6">
-        <div class="w-full max-w-xs space-y-6 modal-in">
+        <div class="w-full max-w-sm space-y-7 modal-in">
             <div class="flex flex-col items-center text-center">
-                <div class="w-14 h-14 rounded-2xl bg-carbon border border-hairline flex items-center justify-center mb-4">
-                    <svg class="w-9 h-9" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <div class="w-16 h-16 rounded-2xl bg-carbon border border-white/15 flex items-center justify-center mb-5 shadow-[0_0_40px_rgba(255,255,255,0.07)]">
+                    <svg class="w-10 h-10" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M16 74 C21 60, 26 42, 33 42 C39 42, 43 56, 48 67 C49.5 70, 51.5 70, 53 66 C57 53, 62 24, 69 24 C76 24, 80 48, 84 71 A 4.8 4.8 0 0 1 74.8 73.2 C71.5 55, 69 36, 68.5 36 C67.5 36, 63 59, 58 71 C54 79, 46 79, 42 70 C38 61, 35 48, 33 48 C30.5 48, 24.5 63, 17.5 74.5 Z" fill="#FFFFFF"/>
                     </svg>
                 </div>
-                <p class="text-[11px] font-mono tracking-[0.25em] text-zinc-500 uppercase">MONO // 简记</p>
-                <h1 class="text-xl font-bold text-white mt-1.5">输入专属用户名</h1>
-                <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">无需密码，输入管理员分配的用户名即可进入你的独立云端账本</p>
+                <p class="text-[11px] font-mono tracking-[0.28em] text-zinc-500 uppercase">MONO // 简记</p>
+                <h1 class="text-xl sm:text-2xl font-bold text-white tracking-wide mt-2">欢迎使用Mono 恭喜发财</h1>
             </div>
 
-            <form id="loginForm" class="space-y-3.5">
+            <form id="loginForm" class="bg-carbon border border-hairline rounded-2xl p-5 space-y-4">
                 <div>
-                    <label for="loginUsernameInput" class="block text-[11px] font-mono uppercase tracking-wider text-zinc-500 mb-1.5">USERNAME</label>
+                    <label for="loginUsernameInput" class="block text-[11px] font-mono uppercase tracking-widest text-zinc-500 mb-2">ACCESS KEY</label>
                     <input type="text" id="loginUsernameInput" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"
-                        placeholder="例如：jjlimm" required
-                        class="w-full px-4 py-3.5 rounded-xl bg-carbon border border-hairline text-base font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-white transition">
+                        placeholder="输入你的专属口令..." required
+                        class="w-full px-4 py-3.5 rounded-xl bg-black border border-hairline text-base font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-white transition">
                 </div>
 
                 <!-- 仅在本机存在旧版未迁移账单时显示 -->
-                <label id="migrateLegacyBox" class="hidden flex items-center gap-2.5 p-3 rounded-xl bg-carbon border border-hairline cursor-pointer">
+                <label id="migrateLegacyBox" class="hidden flex items-center gap-2.5 p-3 rounded-xl bg-black border border-hairline cursor-pointer">
                     <input type="checkbox" id="migrateLegacyCheckbox" checked class="w-4 h-4 accent-white rounded">
                     <span id="migrateLegacyText" class="text-xs text-zinc-300">同时导入本机原有账单到该用户</span>
                 </label>
 
-                <p id="loginErrorText" class="hidden text-xs text-red-400 font-medium px-1"></p>
+                <p id="loginErrorText" class="hidden text-xs text-red-400 font-semibold text-center py-1"></p>
 
-                <button type="submit" id="loginSubmitBtn" class="w-full py-3.5 rounded-xl bg-white text-black text-sm font-bold tracking-wide active:scale-[0.98] transition shadow-[0_0_24px_rgba(255,255,255,0.12)]">
+                <button type="submit" id="loginSubmitBtn" class="w-full py-3.5 rounded-xl bg-white text-black text-sm font-bold tracking-wide active:scale-[0.98] transition shadow-[0_0_24px_rgba(255,255,255,0.14)]">
                     进入账本
                 </button>
             </form>
 
-            <p class="text-center text-[11px] text-zinc-600 font-mono">
-                ALLOWLIST PROTECTED · CLOUD SYNC
+            <p class="text-center text-[10px] text-zinc-600 font-mono tracking-[0.2em] uppercase">
+                PRIVATE ACCESS · CLOUD SYNC
             </p>
         </div>
     </div>
@@ -1361,20 +1360,19 @@
             const username = normalizeUsername(rawInput);
 
             if (!isValidUsername(username)) {
-                const msg = '用户名需为 2-32 位小写字母、数字、- 或 _';
-                errEl.textContent = msg;
+                errEl.textContent = '大错特错 拿到了密码再滚回来';
                 errEl.classList.remove('hidden');
                 return false;
             }
 
             errEl.classList.add('hidden');
             btn.disabled = true;
-            btn.textContent = '正在验证白名单...';
+            btn.textContent = '验证中...';
 
             try {
                 const check = await checkAllowlistUsername(username);
                 if (!check.allowed) {
-                    errEl.textContent = `用户名 "${username}" 未在白名单中，请联系管理员开通`;
+                    errEl.textContent = '大错特错 拿到了密码再滚回来';
                     errEl.classList.remove('hidden');
                     btn.disabled = false;
                     btn.textContent = '进入账本';
