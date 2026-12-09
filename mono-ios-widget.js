@@ -42,7 +42,7 @@ async function loadExpenseData() {
     return { data: null, error: '请先填入你的用户名', offline: false };
   }
 
-  const url = `${FIREBASE_DB_URL}/ledgers/${encodeURIComponent(user)}.json`;
+  const url = `${FIREBASE_DB_URL}/ledgers/${encodeURIComponent(user)}.json?t=${Date.now()}`;
   try {
     const req = new Request(url);
     req.timeoutInterval = 10;
@@ -185,7 +185,7 @@ async function createWidget() {
   const w = new ListWidget();
   w.backgroundColor = new Color('#000000');
   w.url = APP_URL;
-  w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
+  w.refreshAfterDate = new Date(Date.now() + 5 * 60 * 1000);
 
   if (error || !summary) {
     w.setPadding(16, 16, 16, 16);
@@ -200,7 +200,7 @@ async function createWidget() {
   }
 
   const now = new Date();
-  const dateBadge = `${pad2(now.getMonth() + 1)}/${pad2(now.getDate())}`;
+  const dateBadge = `${pad2(now.getMonth() + 1)}/${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
 
   if (family === 'medium') {
     w.setPadding(14, 16, 14, 16);
